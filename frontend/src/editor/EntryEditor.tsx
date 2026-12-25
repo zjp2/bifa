@@ -706,7 +706,7 @@ export default function EntryEditor({ entry, chapter }: Props) {
       {/* 章节标签 */}
       {chapter && (
         <div className="mb-2 text-center">
-          <span className="inline-block rounded-book border border-accent bg-[rgba(138,47,31,0.04)] px-3 py-[3px] font-latin text-xs uppercase tracking-[3px] text-accent">
+          <span className="inline-block rounded-book border border-accent bg-accent/[0.04] px-3 py-[3px] font-latin text-xs uppercase tracking-[3px] text-accent">
             第 · {chapter.name} · 章
           </span>
         </div>
@@ -859,7 +859,7 @@ export default function EntryEditor({ entry, chapter }: Props) {
                 图像预览
               </div>
             )}
-            <label className="cursor-pointer rounded-book bg-[rgba(138,47,31,0.08)] px-4 py-2 text-sm text-accent hover:bg-[rgba(138,47,31,0.12)]">
+            <label className="cursor-pointer rounded-book bg-accent/[0.08] px-4 py-2 text-sm text-accent hover:bg-accent/[0.12]">
               选取图像
               <input type="file" accept="image/*" className="hidden" onChange={onImgFile} />
             </label>
@@ -882,7 +882,7 @@ export default function EntryEditor({ entry, chapter }: Props) {
             <button
               type="button"
               onClick={confirmImg}
-              className="rounded-book bg-accent px-4 py-2 text-sm text-paper hover:opacity-90"
+              className="rounded-book bg-accent px-4 py-2 text-sm text-on-accent hover:opacity-90"
             >
               嵌入
             </button>
@@ -920,7 +920,7 @@ export default function EntryEditor({ entry, chapter }: Props) {
             <button
               type="button"
               onClick={confirmCode}
-              className="rounded-book bg-accent px-4 py-2 text-sm text-paper hover:opacity-90"
+              className="rounded-book bg-accent px-4 py-2 text-sm text-on-accent hover:opacity-90"
             >
               嵌入
             </button>

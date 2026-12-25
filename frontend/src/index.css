@@ -6,21 +6,50 @@
    墨笺 · Inkwell Journal — 全局样式
    古籍手札美学：宣纸纹理、木纹书架、装饰符号、暗角光晕
    =========================================== */
+/* 默认配色 = 「暖纸」主题（主题色由 themeStore 写入同名的内联变量覆盖） */
 :root {
   --paper: #f3ead7;
   --paper-deep: #ead9bd;
   --paper-shadow: #d9c29a;
+  --surface: #fffbf0;
   --ink: #231a12;
   --ink-soft: #4a3a2a;
   --ink-faded: #7a6650;
   --accent: #8a2f1f;
   --accent-soft: #b85544;
+  --on-accent: #f3ead7;
   --gold: #9a7b3a;
   --leaf: #5a6b3a;
   --margin-line: #c9b48a;
   --shelf: #3b2a1c;
   --shelf-deep: #241710;
+  --shelf-light: #6b5138;
+  --shelf-fg: #f3ead7;
+  --shelf-fg-dim: #a69988;
+  --shelf-gold: #c2ad81;
+  --shelf-accent: #af7060;
   --radius: 8px;
+
+  /* RGB 通道，供 Tailwind 透明度修饰符（bg-gold/10 等）使用 */
+  --paper-rgb: 243 234 215;
+  --paper-deep-rgb: 234 217 189;
+  --paper-shadow-rgb: 217 194 154;
+  --surface-rgb: 255 251 240;
+  --ink-rgb: 35 26 18;
+  --ink-soft-rgb: 74 58 42;
+  --ink-faded-rgb: 122 102 80;
+  --accent-rgb: 138 47 31;
+  --accent-soft-rgb: 184 85 68;
+  --on-accent-rgb: 243 234 215;
+  --gold-rgb: 154 123 58;
+  --leaf-rgb: 90 107 58;
+  --margin-line-rgb: 201 180 138;
+  --shelf-rgb: 59 42 28;
+  --shelf-deep-rgb: 36 23 16;
+  --shelf-fg-rgb: 243 234 215;
+  --shelf-fg-dim-rgb: 166 153 136;
+  --shelf-gold-rgb: 194 173 129;
+  --shelf-accent-rgb: 175 112 96;
 }
 
 * {
@@ -51,13 +80,17 @@ body::before {
   position: fixed;
   inset: 0;
   background-image:
-    radial-gradient(circle at 20% 30%, rgba(154, 123, 58, 0.06) 0%, transparent 40%),
-    radial-gradient(circle at 80% 70%, rgba(138, 47, 31, 0.04) 0%, transparent 45%),
+    radial-gradient(circle at 20% 30%, rgb(var(--gold-rgb) / 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgb(var(--accent-rgb) / 0.04) 0%, transparent 45%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.10 0 0 0 0 0.07 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   pointer-events: none;
   z-index: 1;
   mix-blend-mode: multiply;
   opacity: 0.55;
+}
+/* 深色主题下减弱纸纹噪点 */
+html[data-theme-series='dark'] body::before {
+  opacity: 0.22;
 }
 
 /* 暗角光晕 */
@@ -65,7 +98,7 @@ body::after {
   content: '';
   position: fixed;
   inset: 0;
-  background: radial-gradient(ellipse at center, transparent 55%, rgba(60, 40, 20, 0.18) 100%);
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.22) 100%);
   pointer-events: none;
   z-index: 2;
 }
@@ -115,7 +148,7 @@ textarea {
     content: '';
     position: absolute;
     inset: 3px;
-    border: 1px solid rgba(243, 234, 215, 0.3);
+    border: 1px solid rgb(var(--paper-rgb) / 0.3);
     pointer-events: none;
   }
   .btn-ink:hover {
@@ -141,7 +174,7 @@ textarea {
   .btn-topbar {
     @apply inline-flex items-center gap-1.5 rounded-book border px-3.5 py-2
       font-cn text-xs tracking-wider transition-all duration-200;
-    background: rgba(35, 26, 18, 0.06);
+    background: rgb(var(--ink-rgb) / 0.06);
     border-color: var(--margin-line);
     color: var(--ink-soft);
   }
@@ -175,7 +208,7 @@ textarea {
   /* 模态卡片 */
   .modal-card {
     @apply relative w-full max-w-[440px] rounded-[8px] px-7 pb-7 pt-9;
-    background: var(--paper);
+    background: var(--surface);
     border: 1px solid var(--paper-shadow);
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
     animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
@@ -194,13 +227,14 @@ textarea {
   /* 模态输入框 */
   .modal-input {
     @apply w-full px-1 py-2 font-cn text-[15px] outline-none transition-all duration-200;
-    background: rgba(255, 251, 240, 0.7);
+    background: rgb(var(--surface-rgb) / 0.7);
+    color: var(--ink);
     border: none;
     border-bottom: 1px solid var(--ink-faded);
   }
   .modal-input:focus {
     border-bottom-color: var(--accent);
-    background: rgba(255, 251, 240, 1);
+    background: rgb(var(--surface-rgb) / 1);
   }
 
   .modal-label {
@@ -232,19 +266,19 @@ textarea {
       transparent 0,
       transparent var(--plank-top),
       /* 受光顶面 */
-      #90694a var(--plank-top),
-      #74502f calc(var(--plank-top) + 9px),
+      var(--shelf-light) var(--plank-top),
+      color-mix(in srgb, var(--shelf-light) 72%, var(--shelf)) calc(var(--plank-top) + 9px),
       /* 棱线高光 */
-      rgba(255, 238, 208, 0.32) calc(var(--plank-top) + 9px),
-      rgba(255, 238, 208, 0.32) calc(var(--plank-top) + 10px),
+      rgb(var(--shelf-fg-rgb) / 0.28) calc(var(--plank-top) + 9px),
+      rgb(var(--shelf-fg-rgb) / 0.28) calc(var(--plank-top) + 10px),
       /* 板正面 */
-      #4d331f calc(var(--plank-top) + 10px),
-      #33200f calc(var(--plank-top) + var(--plank-h) - 1px),
-      #24160a calc(var(--plank-top) + var(--plank-h)),
+      var(--shelf) calc(var(--plank-top) + 10px),
+      var(--shelf-deep) calc(var(--plank-top) + var(--plank-h) - 1px),
+      var(--shelf-deep) calc(var(--plank-top) + var(--plank-h)),
       /* 板下投影 */
-      rgba(35, 20, 8, 0.5) calc(var(--plank-top) + var(--plank-h)),
-      rgba(35, 20, 8, 0.2) calc(var(--plank-top) + var(--plank-h) + 6px),
-      rgba(35, 20, 8, 0.07) calc(var(--plank-top) + var(--plank-h) + 14px),
+      rgb(0 0 0 / 0.5) calc(var(--plank-top) + var(--plank-h)),
+      rgb(0 0 0 / 0.2) calc(var(--plank-top) + var(--plank-h) + 6px),
+      rgb(0 0 0 / 0.07) calc(var(--plank-top) + var(--plank-h) + 14px),
       transparent calc(var(--plank-top) + var(--plank-h) + 26px)
     )
     0 0 / 100% var(--pitch) repeat-y;
@@ -438,14 +472,29 @@ textarea {
 /* —— 头像按钮按下涟漪 —— */
 @keyframes avatarPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(154, 123, 58, 0.5);
+    box-shadow: 0 0 0 0 rgb(var(--gold-rgb) / 0.5);
   }
   100% {
-    box-shadow: 0 0 0 12px rgba(154, 123, 58, 0);
+    box-shadow: 0 0 0 12px rgb(var(--gold-rgb) / 0);
   }
 }
 .avatar-pulse:active {
   animation: avatarPulse 0.5s ease-out;
+}
+
+/* —— 主题抽屉：PC 端从右侧滑入 —— */
+@keyframes drawerIn {
+  from {
+    opacity: 0.6;
+    transform: translateX(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.animate-drawerIn {
+  animation: drawerIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .animate-fadeIn {
@@ -492,14 +541,14 @@ textarea {
 
   /* 选中时显示墨色高亮，替代系统蓝色 */
   .ink-editor.ProseMirror ::selection {
-    background: rgba(154, 123, 58, 0.35);
+    background: rgb(var(--gold-rgb) / 0.35);
     -webkit-text-fill-color: inherit;
   }
   .ink-editor.ProseMirror ::-moz-selection {
-    background: rgba(154, 123, 58, 0.35);
+    background: rgb(var(--gold-rgb) / 0.35);
   }
   .ink-editor.ProseMirror ::-webkit-selection {
-    background: rgba(154, 123, 58, 0.35);
+    background: rgb(var(--gold-rgb) / 0.35);
   }
 }
 
@@ -567,7 +616,7 @@ textarea {
   color: var(--ink-soft);
   font-family: 'Cormorant Garamond', serif;
   font-size: 18px;
-  background: rgba(154, 123, 58, 0.05);
+  background: rgb(var(--gold-rgb) / 0.05);
 }
 
 /* 图片：相纸白边 + 轻微旋转 */
@@ -592,10 +641,10 @@ textarea {
   max-width: 100%;
   padding: 2em 1em;
   margin: 1.5em auto;
-  border: 2px dashed rgba(156, 126, 67, 0.4);
+  border: 2px dashed rgb(var(--gold-rgb) / 0.4);
   border-radius: 8px;
-  background: rgba(243, 234, 215, 0.3);
-  color: #999;
+  background: rgb(var(--paper-rgb) / 0.3);
+  color: var(--ink-faded);
   text-align: center;
   font-size: 14px;
   font-family: system-ui, sans-serif;
@@ -609,7 +658,7 @@ textarea {
   margin-top: 4px;
   text-align: center;
   font-size: 10px;
-  color: #aaa;
+  color: var(--ink-faded);
   word-break: break-all;
 }
 .ink-editor img:hover {
@@ -702,7 +751,7 @@ textarea {
 
 /* 金墨高亮 */
 .ink-editor mark {
-  background: linear-gradient(180deg, transparent 50%, rgba(154, 123, 58, 0.45) 50%);
+  background: linear-gradient(180deg, transparent 50%, rgb(var(--gold-rgb) / 0.45) 50%);
   color: var(--ink);
   padding: 0 2px;
   border-radius: 1px;
@@ -710,7 +759,7 @@ textarea {
 
 /* 朱砂批注 */
 .ink-editor .highlight-red {
-  background: linear-gradient(180deg, transparent 60%, rgba(138, 47, 31, 0.25) 60%);
+  background: linear-gradient(180deg, transparent 60%, rgb(var(--accent-rgb) / 0.25) 60%);
   color: var(--accent);
   font-weight: 500;
 }
@@ -781,7 +830,7 @@ textarea {
   font-family: 'Cormorant Garamond', serif;
   font-style: italic;
   font-size: 10px;
-  color: var(--gold);
+  color: var(--shelf-gold);
   letter-spacing: 2px;
   text-transform: uppercase;
   opacity: 0.8;
@@ -796,7 +845,7 @@ textarea {
   height: 6px;
 }
 .ink-editor pre.code-block::-webkit-scrollbar-thumb {
-  background: rgba(243, 234, 215, 0.2);
+  background: rgb(var(--shelf-fg-rgb) / 0.2);
   border-radius: 3px;
 }
 /* lowlight 语法高亮配色（暖色调，呼应木匣） */
@@ -843,13 +892,13 @@ textarea {
 
 /* 行内代码：鎏金半透明背景 + 朱砂字色 */
 .ink-editor code.inline-code {
-  background: rgba(154, 123, 58, 0.18);
+  background: rgb(var(--gold-rgb) / 0.18);
   color: var(--accent);
   padding: 1px 6px;
   border-radius: 3px;
   font-family: 'JetBrains Mono', Consolas, monospace;
   font-size: 0.88em;
-  border: 1px solid rgba(154, 123, 58, 0.25);
+  border: 1px solid rgb(var(--gold-rgb) / 0.25);
 }
 
 /* 分割线 */
@@ -886,10 +935,10 @@ textarea {
   display: flex;
   align-items: center;
   gap: 1px;
-  background: linear-gradient(180deg, rgba(59, 42, 28, 0.98) 0%, rgba(36, 23, 16, 0.98) 100%);
+  background: linear-gradient(180deg, rgb(var(--shelf-rgb) / 0.98) 0%, rgb(var(--shelf-deep-rgb) / 0.98) 100%);
   border-radius: 10px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(243, 234, 215, 0.12);
-  border: 1px solid rgba(243, 234, 215, 0.12);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgb(var(--shelf-fg-rgb) / 0.12);
+  border: 1px solid rgb(var(--shelf-fg-rgb) / 0.12);
   padding: 4px;
   max-width: calc(100vw - 24px);
   overflow-x: auto;
@@ -905,7 +954,7 @@ textarea {
   padding: 0 8px;
   background: transparent;
   border: none;
-  color: var(--paper);
+  color: var(--shelf-fg);
   border-radius: 7px;
   cursor: pointer;
   display: flex;
@@ -916,14 +965,14 @@ textarea {
   transition: all 0.15s ease;
 }
 .ink-bubble-btn:hover {
-  background: rgba(243, 234, 215, 0.14);
+  background: rgb(var(--shelf-fg-rgb) / 0.14);
 }
 .ink-bubble-btn:active {
   transform: scale(0.9);
-  background: rgba(154, 123, 58, 0.4);
+  background: rgb(var(--shelf-gold-rgb) / 0.4);
 }
 .ink-bubble-btn.is-active {
-  background: var(--gold);
+  background: var(--shelf-gold);
   color: var(--shelf-deep);
 }
 .ink-bubble-btn svg {
@@ -949,7 +998,7 @@ textarea {
   flex-shrink: 0;
   width: 1px;
   height: 18px;
-  background: rgba(243, 234, 215, 0.18);
+  background: rgb(var(--shelf-fg-rgb) / 0.18);
   margin: 0 2px;
 }
 
@@ -960,12 +1009,12 @@ textarea {
   padding: 6px;
   background: var(--shelf);
   border-radius: 4px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgb(var(--shelf-fg-rgb) / 0.1);
 }
 .ink-tool-btn {
   background: transparent;
   border: none;
-  color: var(--paper);
+  color: var(--shelf-fg);
   width: 36px;
   height: 36px;
   cursor: pointer;
@@ -979,10 +1028,10 @@ textarea {
   position: relative;
 }
 .ink-tool-btn:hover {
-  background: rgba(243, 234, 215, 0.15);
+  background: rgb(var(--shelf-fg-rgb) / 0.15);
 }
 .ink-tool-btn.is-active {
-  background: var(--gold);
+  background: var(--shelf-gold);
   color: var(--shelf-deep);
 }
 .ink-tool-btn svg {
@@ -992,7 +1041,7 @@ textarea {
 }
 .ink-tool-divider {
   width: 1px;
-  background: rgba(243, 234, 215, 0.2);
+  background: rgb(var(--shelf-fg-rgb) / 0.2);
   margin: 4px 2px;
 }
 .ink-tool-btn[data-tooltip]:hover::after {

@@ -61,7 +61,7 @@ export default function EmptyEditor() {
       </div>
 
       {/* 每日一言 */}
-      <div className="animate-fadeIn mb-8 max-w-[320px] rounded-book border border-margin-line bg-[rgba(255,251,240,0.6)] px-4 py-3" style={{ animationDelay: '0.1s' }}>
+      <div className="animate-fadeIn mb-8 max-w-[320px] rounded-book border border-margin-line bg-surface/60 px-4 py-3" style={{ animationDelay: '0.1s' }}>
         <p className="mb-1 font-cn text-[13px] leading-[1.7] text-ink-soft">{dailyQuote.text}</p>
         <p className="font-latin text-[10px] italic text-ink-faded">— {dailyQuote.author}</p>
       </div>

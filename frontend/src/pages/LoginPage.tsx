@@ -68,7 +68,7 @@ export default function LoginPage() {
       className="flex h-[100dvh] w-full items-center justify-center overflow-y-auto p-6"
       style={{
         background:
-          'radial-gradient(ellipse at top, rgba(154,123,58,0.15), transparent 60%), linear-gradient(180deg, var(--paper) 0%, var(--paper-deep) 100%)',
+          'radial-gradient(ellipse at top, rgb(var(--gold-rgb) / 0.15), transparent 60%), linear-gradient(180deg, var(--paper) 0%, var(--paper-deep) 100%)',
       }}
     >
       <div className="animate-slideUp relative w-full max-w-[420px] rounded-[8px] border border-paper-shadow bg-paper p-12 px-9 pb-10 shadow-card">
@@ -79,7 +79,7 @@ export default function LoginPage() {
         <div className="mb-9 text-center">
           <div
             className="font-brush text-[52px] leading-none text-ink"
-            style={{ letterSpacing: '6px', textShadow: '1px 2px 0 rgba(154,123,58,0.2)' }}
+            style={{ letterSpacing: '6px', textShadow: '1px 2px 0 rgb(var(--gold-rgb) / 0.2)' }}
           >
             墨笺
           </div>
@@ -159,7 +159,7 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <div className="mb-4 border-l-[3px] border-accent bg-[rgba(138,47,31,0.08)] px-3.5 py-2.5 font-cn text-[13px] text-accent">
+          <div className="mb-4 border-l-[3px] border-accent bg-accent/[0.08] px-3.5 py-2.5 font-cn text-[13px] text-accent">
             {error}
           </div>
         )}

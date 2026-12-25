@@ -172,7 +172,7 @@ function AnswerBlock({
           </span>
         )}
       </div>
-      <div className="whitespace-pre-wrap rounded-book border border-margin-line bg-[rgba(255,251,240,0.7)] px-4 py-3 font-cn text-[14px] leading-[1.9] text-ink">
+      <div className="whitespace-pre-wrap rounded-book border border-margin-line bg-surface/70 px-4 py-3 font-cn text-[14px] leading-[1.9] text-ink">
         {renderAnswer(answer)}
       </div>
 
@@ -187,7 +187,7 @@ function AnswerBlock({
                 key={c.entryId + '-' + c.index}
                 type="button"
                 onClick={() => onCitation(c)}
-                className="group flex w-full gap-3 rounded-book border border-margin-line bg-[rgba(255,251,240,0.55)] px-3 py-2.5 text-left transition-colors hover:border-gold hover:bg-[rgba(154,123,58,0.09)]"
+                className="group flex w-full gap-3 rounded-book border border-margin-line bg-surface/55 px-3 py-2.5 text-left transition-colors hover:border-gold hover:bg-gold/[0.09]"
               >
                 <span className="shrink-0 font-latin text-[13px] font-semibold text-gold">
                   [{c.index}]
@@ -361,7 +361,7 @@ export default function AskShelfModal({ open, onClose }: Props) {
     >
       {!loggedIn ? (
         <div className="pb-1">
-          <div className="rounded-book border border-margin-line bg-[rgba(154,123,58,0.08)] px-4 py-3 font-cn text-[13px] leading-relaxed text-ink-soft">
+          <div className="rounded-book border border-margin-line bg-gold/[0.08] px-4 py-3 font-cn text-[13px] leading-relaxed text-ink-soft">
             {isGuest
               ? '访客模式的日记只保存在本机，问书架需要登录后检索你自己的云端书架。'
               : '登录后即可向书架提问，回答会附上引用到的日记出处。'}
@@ -432,14 +432,14 @@ export default function AskShelfModal({ open, onClose }: Props) {
               </div>
 
               {historyLoading && (
-                <div className="mt-3 rounded-book border border-margin-line bg-[rgba(255,251,240,0.55)] px-4 py-3 font-cn text-[13px] text-ink-soft">
+                <div className="mt-3 rounded-book border border-margin-line bg-surface/55 px-4 py-3 font-cn text-[13px] text-ink-soft">
                   <span className="mr-2 animate-pulse text-gold">❦</span>
                   正在翻检往日问答……
                 </div>
               )}
 
               {historyError && (
-                <div className="mt-3 border-l-[3px] border-accent bg-[rgba(138,47,31,0.08)] px-3.5 py-2.5 font-cn text-[13px] leading-relaxed text-accent">
+                <div className="mt-3 border-l-[3px] border-accent bg-accent/[0.08] px-3.5 py-2.5 font-cn text-[13px] leading-relaxed text-accent">
                   {historyError}
                 </div>
               )}
@@ -456,7 +456,7 @@ export default function AskShelfModal({ open, onClose }: Props) {
                   return (
                     <div
                       key={item.id}
-                      className="rounded-book border border-margin-line bg-[rgba(255,251,240,0.55)]"
+                      className="rounded-book border border-margin-line bg-surface/55"
                     >
                       <button
                         type="button"
@@ -544,13 +544,13 @@ export default function AskShelfModal({ open, onClose }: Props) {
               </div>
 
               {error && (
-                <div className="mt-4 border-l-[3px] border-accent bg-[rgba(138,47,31,0.08)] px-3.5 py-2.5 font-cn text-[13px] leading-relaxed text-accent">
+                <div className="mt-4 border-l-[3px] border-accent bg-accent/[0.08] px-3.5 py-2.5 font-cn text-[13px] leading-relaxed text-accent">
                   {error}
                 </div>
               )}
 
               {loading && (
-                <div className="mt-5 rounded-book border border-margin-line bg-[rgba(255,251,240,0.55)] px-4 py-3">
+                <div className="mt-5 rounded-book border border-margin-line bg-surface/55 px-4 py-3">
                   <div className="flex items-center gap-2 font-cn text-[13px] text-ink-soft">
                     <span className="animate-pulse text-gold">❦</span>
                     正在翻检书架并组织回答……
@@ -569,7 +569,7 @@ export default function AskShelfModal({ open, onClose }: Props) {
                         key={q}
                         type="button"
                         onClick={() => void ask(q)}
-                        className="rounded-book border border-margin-line bg-[rgba(255,251,240,0.55)] px-3 py-2 text-left font-cn text-[13px] text-ink-soft transition-colors hover:border-gold hover:bg-[rgba(154,123,58,0.1)] hover:text-ink"
+                        className="rounded-book border border-margin-line bg-surface/55 px-3 py-2 text-left font-cn text-[13px] text-ink-soft transition-colors hover:border-gold hover:bg-gold/10 hover:text-ink"
                       >
                         {q}
                       </button>

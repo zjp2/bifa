@@ -9,8 +9,8 @@ export default function ToastHost() {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="animate-fadeIn pointer-events-auto rounded-book border border-gold bg-shelf px-5 py-3
-            font-cn text-[13px] tracking-wider text-paper shadow-[0_8px_24px_rgba(0,0,0,0.3)]"
+          className="animate-fadeIn pointer-events-auto rounded-book border border-shelf-gold bg-shelf px-5 py-3
+            font-cn text-[13px] tracking-wider text-shelf-fg shadow-[0_8px_24px_rgba(0,0,0,0.3)]"
         >
           {t.msg}
         </div>
