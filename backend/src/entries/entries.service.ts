@@ -3,18 +3,25 @@ import {
   NotFoundException,
   ForbiddenException,
   BadRequestException,
+  Logger,
 } from '@nestjs/common';
 import type { Entry, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEntryDto } from './dto/create-entry.dto';
 import { UpdateEntryDto } from './dto/update-entry.dto';
+import { RetrievalService } from '../retrieval/retrieval.service';
 
 /** 返回给前端的条目（tags 归一化为 string[]） */
 type EntryWithTags = Omit<Entry, 'tags'> & { tags: string[] };
 
 @Injectable()
 export class EntriesService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(EntriesService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly retrieval: RetrievalService,
+  ) {}
 
   /** 获取章节下的日记条目 */
   async findByChapter(userId: string, chapterId: string) {
@@ -41,6 +48,7 @@ export class EntriesService {
         date: dto.date ? new Date(dto.date) : undefined,
       },
     });
+    this.reindex(entry.id);
     return this.normalize(entry);
   }
 
@@ -61,13 +69,23 @@ export class EntriesService {
         ...(dto.date !== undefined && { date: new Date(dto.date) }),
       },
     });
+    this.reindex(entry.id);
     return this.normalize(entry);
   }
 
   async remove(userId: string, id: string) {
     await this.assertEntryOwned(userId, id);
+    await this.retrieval.forgetEntry(id);
     await this.prisma.entry.delete({ where: { id } });
     return { id };
+  }
+
+  /** 写完条目后重建它的检索片段；失败只记日志，不影响保存 */
+  private reindex(entryId: string): void {
+    void this.retrieval.indexEntry(entryId).catch((e: unknown) => {
+      const reason = e instanceof Error ? e.message : String(e);
+      this.logger.warn(`条目 ${entryId} 检索索引重建失败：${reason}`);
+    });
   }
 
   /** 校验章节所属的 journal 归当前用户所有 */

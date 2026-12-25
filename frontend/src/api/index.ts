@@ -1,5 +1,8 @@
 import http from './http'
 import type {
+  AskHistoryItem,
+  AskInput,
+  AskResponse,
   AuthResponse,
   Chapter,
   CreateChapterInput,
@@ -54,6 +57,29 @@ export const chapterApi = {
 
   /** 删除章节 */
   remove: (id: string) => http.delete(`/chapters/${id}`).then((r) => r.data),
+}
+
+/** 问书架 API */
+export const aiApi = {
+  /** 先检索书架片段，再由模型带出处作答 */
+  ask: (data: AskInput) =>
+    http.post<AskResponse>('/ai/ask', data, { timeout: 60000 }).then((r) => r.data),
+
+  /** 历史问答，按时间倒序 */
+  history: (limit = 30) =>
+    http
+      .get<AskHistoryItem[]>('/ai/history', { params: { limit } })
+      .then((r) => r.data),
+
+  /** 删除一条历史记录 */
+  removeHistory: (id: string) =>
+    http
+      .delete<{ id: string; deleted: number }>(`/ai/history/${id}`)
+      .then((r) => r.data),
+
+  /** 清空全部历史记录 */
+  clearHistory: () =>
+    http.delete<{ deleted: number }>('/ai/history').then((r) => r.data),
 }
 
 /** 条目 API */

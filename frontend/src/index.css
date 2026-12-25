@@ -210,6 +210,129 @@ textarea {
 }
 
 /* ===========================================
+   书架层板：每行一块整板，木纹横向连续
+   由 .shelf-grid 的背景按行距重复绘制，书立于板面之上；
+   --book-h / --row-gap 同时驱动书本高度与行距，改这里即可整体联动。
+   =========================================== */
+.shelf-grid {
+  --book-h: 180px;
+  --plank-h: 26px;
+  --plank-overlap: 5px; /* 书本压住层板顶面的高度，让书“站”在板上 */
+  --row-gap: 40px;
+  --pitch: calc(var(--book-h) + var(--plank-h) - var(--plank-overlap) + var(--row-gap));
+  --plank-top: calc(var(--book-h) - var(--plank-overlap));
+
+  position: relative;
+  row-gap: var(--row-gap);
+  /* 末行板下投影需要一点余量，避免被容器裁掉 */
+  padding-bottom: 26px;
+  background:
+    linear-gradient(
+      180deg,
+      transparent 0,
+      transparent var(--plank-top),
+      /* 受光顶面 */
+      #90694a var(--plank-top),
+      #74502f calc(var(--plank-top) + 9px),
+      /* 棱线高光 */
+      rgba(255, 238, 208, 0.32) calc(var(--plank-top) + 9px),
+      rgba(255, 238, 208, 0.32) calc(var(--plank-top) + 10px),
+      /* 板正面 */
+      #4d331f calc(var(--plank-top) + 10px),
+      #33200f calc(var(--plank-top) + var(--plank-h) - 1px),
+      #24160a calc(var(--plank-top) + var(--plank-h)),
+      /* 板下投影 */
+      rgba(35, 20, 8, 0.5) calc(var(--plank-top) + var(--plank-h)),
+      rgba(35, 20, 8, 0.2) calc(var(--plank-top) + var(--plank-h) + 6px),
+      rgba(35, 20, 8, 0.07) calc(var(--plank-top) + var(--plank-h) + 14px),
+      transparent calc(var(--plank-top) + var(--plank-h) + 26px)
+    )
+    0 0 / 100% var(--pitch) repeat-y;
+}
+
+/* 木纹：只铺在层板横带内（用同一条行距的遮罩裁切），整块板横向连续 */
+.shelf-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='26'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.8' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.13 0 0 0 0 0.07 0 0 0 0 0.03 0 0 0 1.25 -0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='26' filter='url(%23g)'/%3E%3C/svg%3E")
+    0 0 / 360px var(--plank-h) repeat-x;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    transparent var(--plank-top),
+    #000 var(--plank-top),
+    #000 calc(var(--plank-top) + var(--plank-h)),
+    transparent calc(var(--plank-top) + var(--plank-h))
+  );
+  -webkit-mask-size: 100% var(--pitch);
+  -webkit-mask-repeat: repeat-y;
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    transparent var(--plank-top),
+    #000 var(--plank-top),
+    #000 calc(var(--plank-top) + var(--plank-h)),
+    transparent calc(var(--plank-top) + var(--plank-h))
+  );
+  mask-size: 100% var(--pitch);
+  mask-repeat: repeat-y;
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+}
+
+/* 书格：底部留出层板可见部分的高度 */
+.shelf-cell {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: calc(var(--plank-h) - var(--plank-overlap));
+}
+
+/* 书与层板之间的接触阴影，悬停抬起时变淡 */
+.shelf-cell::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 7%;
+  right: 5%;
+  bottom: calc(var(--plank-h) - var(--plank-overlap) - 7px);
+  height: 14px;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(22, 12, 4, 0.62) 0%,
+    rgba(22, 12, 4, 0.3) 45%,
+    transparent 74%
+  );
+  filter: blur(3px);
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+.shelf-cell:hover::after {
+  opacity: 0.55;
+  transform: scaleX(0.93);
+}
+
+.shelf-book {
+  height: var(--book-h);
+}
+
+@media (min-width: 640px) {
+  .shelf-grid {
+    --book-h: 240px;
+    --row-gap: 48px;
+  }
+}
+@media (min-width: 768px) {
+  .shelf-grid {
+    --book-h: 300px;
+    --row-gap: 56px;
+  }
+}
+
+/* ===========================================
    动画
    =========================================== */
 @keyframes slideUp {

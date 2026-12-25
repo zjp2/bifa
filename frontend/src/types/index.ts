@@ -80,6 +80,46 @@ export interface UpdateEntryInput {
   date?: number | string
 }
 
+/** 问书架：请求参数 */
+export interface AskInput {
+  question: string
+  journalId?: string
+  chapterId?: string
+  topK?: number
+}
+
+/** 问书架：命中的日记出处 */
+export interface AskCitation {
+  index: number
+  entryId: string
+  title: string | null
+  date: string
+  journal: string
+  chapter: string
+  score: number
+  text: string
+}
+
+/** 问书架：回答与引用 */
+export interface AskResponse {
+  answer: string
+  citations: AskCitation[]
+  mode: 'hybrid' | 'keyword'
+  /** 本次问答落库后的历史记录 id；后端支持历史记录时返回 */
+  id?: string
+  createdAt?: string
+}
+
+/** 问书架：历史记录条目 */
+export interface AskHistoryItem {
+  id: string
+  question: string
+  answer: string
+  citations: AskCitation[]
+  mode: 'hybrid' | 'keyword' | null
+  createdAt: string
+}
+
 /** 6 种封面色 */
 export const BOOK_COLORS: { name: string; value: string }[] = [
   { name: '朱砂红', value: '#8a2f1f' },

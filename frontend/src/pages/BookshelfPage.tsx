@@ -8,6 +8,7 @@ import ProfileModal from '@/components/ProfileModal'
 import BookCover from '@/components/BookCover'
 import OpeningBookOverlay from '@/components/OpeningBookOverlay'
 import InspirationModal from '@/components/InspirationModal'
+import AskShelfModal from '@/components/AskShelfModal'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { BOOK_COLORS, type Journal } from '@/types'
 import { initialsOf } from '@/utils'
@@ -24,6 +25,7 @@ export default function BookshelfPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [inspirationOpen, setInspirationOpen] = useState(false)
+  const [askOpen, setAskOpen] = useState(false)
   const [openingBook, setOpeningBook] = useState<{ journal: Journal; rect: DOMRect } | null>(null)
   const [name, setName] = useState('')
   const [desc, setDesc] = useState('')
@@ -139,7 +141,10 @@ export default function BookshelfPage() {
 
   const onOpen = (b: Journal, e: React.MouseEvent) => {
     if (openingBook) return
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    const cell = e.currentTarget as HTMLElement
+    // 以封面本身的矩形为起点（书格底部还留有层板），保持翻开动画与原来一致
+    const bookEl = cell.querySelector<HTMLElement>('[data-book]')
+    const rect = (bookEl ?? cell).getBoundingClientRect()
     setOpeningBook({ journal: b, rect })
     window.setTimeout(() => {
       navigate(`/journal/${b.id}`)
@@ -279,6 +284,15 @@ export default function BookshelfPage() {
         </h2>
 
         <div className="flex shrink-0 items-center gap-2 md:gap-3">
+          {/* 问书架入口 */}
+          <button
+            onClick={() => setAskOpen(true)}
+            title="问书架"
+            className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-gold bg-[rgba(154,123,58,0.12)] px-2.5 py-1.5 font-cn text-[12px] tracking-wide text-gold transition-all hover:scale-105 hover:bg-[rgba(154,123,58,0.25)] md:px-4 md:py-2 md:text-[13px]"
+          >
+            <span className="text-[13px] md:text-sm">✦</span>
+            <span>问书架</span>
+          </button>
           {/* 灵感阁入口 */}
           <button
             onClick={() => setInspirationOpen(true)}
@@ -304,55 +318,67 @@ export default function BookshelfPage() {
         </div>
       </div>
 
-      {/* 书卡网格 */}
-      <main className="mx-auto grid max-w-[1100px] grid-cols-2 gap-3 px-5 pb-10 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-8 md:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] md:gap-x-9 md:gap-y-10 md:px-10 md:pb-20">
-        {journals.length === 0 ? (
-          <div className="col-span-full py-10 text-center text-ink-faded">
-            {/* 空状态 - 更丰富的引导 */}
-            <div className="mb-6 animate-fadeIn">
-              <div className="mb-3 font-latin text-[60px] text-margin-line md:text-[80px]">❦</div>
-              <h3 className="mb-2.5 font-latin text-xl italic text-ink-soft md:text-2xl">书架空空，静待第一卷</h3>
-              <p className="mx-auto max-w-[280px] font-serif text-sm leading-relaxed">
-                笔墨纸砚已备，只欠你的第一篇文字
-              </p>
-            </div>
-            <div className="flex flex-col items-center gap-3">
-              <button onClick={openModal} className="btn-ink">
-                <span className="font-latin text-[16px]">+</span> 立第一卷
-              </button>
-              <button onClick={() => setInspirationOpen(true)} className="btn-ghost">
-                <span className="text-gold">✦</span> 前往灵感阁
-              </button>
-            </div>
-          </div>
-        ) : (
-          journals.map((b, idx) => {
-            const isHidden = openingBook?.journal.id === b.id
-            return (
-              <div
-                key={b.id}
-                onClick={(e) => onOpen(b, e)}
-                className={`group relative cursor-pointer animate-bookIn ${isHidden ? 'opacity-0' : ''}`}
-                style={{ perspective: '1000px', animationDelay: `${idx * 0.08}s` }}
-              >
-                <button
-                  onClick={(e) => onDelete(b, e)}
-                  title="删除此卷"
-                  className="absolute -right-1 -top-1 z-[5] flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-paper bg-ink text-[12px] text-paper opacity-0 transition-all hover:scale-110 hover:bg-accent group-hover:opacity-100 sm:-right-2 sm:-top-2 sm:h-[26px] sm:w-[26px] sm:text-[14px]"
-                >
-                  ×
-                </button>
-                <div
-                  className="relative h-[180px] transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:[transform:rotateY(-8deg)] sm:h-[240px] md:h-[300px]"
-                  style={{ transformStyle: 'preserve-3d' }}
-                >
-                  <BookCover journal={b} />
-                </div>
+      {/* 书卡网格：每行一块木纹层板（由 .shelf-grid 背景按行距绘制） */}
+      <div className="pb-6 md:pb-14">
+        <main
+          className={`mx-auto grid max-w-[1100px] grid-cols-2 gap-x-3 px-5 sm:grid-cols-3 sm:gap-x-6 md:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] md:gap-x-9 md:px-10 ${
+            journals.length > 0 ? 'shelf-grid' : ''
+          }`}
+        >
+          {journals.length === 0 ? (
+            <div className="col-span-full py-10 text-center text-ink-faded">
+              {/* 空状态 - 更丰富的引导 */}
+              <div className="mb-6 animate-fadeIn">
+                <div className="mb-3 font-latin text-[60px] text-margin-line md:text-[80px]">❦</div>
+                <h3 className="mb-2.5 font-latin text-xl italic text-ink-soft md:text-2xl">书架空空，静待第一卷</h3>
+                <p className="mx-auto max-w-[280px] font-serif text-sm leading-relaxed">
+                  笔墨纸砚已备，只欠你的第一篇文字
+                </p>
               </div>
-            )
-          })
-        )}
-      </main>
+              <div className="flex flex-col items-center gap-3">
+                <button onClick={openModal} className="btn-ink">
+                  <span className="font-latin text-[16px]">+</span> 立第一卷
+                </button>
+                <button onClick={() => setInspirationOpen(true)} className="btn-ghost">
+                  <span className="text-gold">✦</span> 前往灵感阁
+                </button>
+              </div>
+            </div>
+          ) : (
+            journals.map((b, idx) => {
+              const isHidden = openingBook?.journal.id === b.id
+              return (
+                <div
+                  key={b.id}
+                  onClick={(e) => onOpen(b, e)}
+                  className="shelf-cell group animate-bookIn cursor-pointer"
+                  style={{ animationDelay: `${idx * 0.08}s` }}
+                >
+                  <div
+                    className={`relative ${isHidden ? 'opacity-0' : ''}`}
+                    style={{ perspective: '1000px' }}
+                  >
+                    <button
+                      onClick={(e) => onDelete(b, e)}
+                      title="删除此卷"
+                      className="absolute -right-1 -top-1 z-[5] flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-paper bg-ink text-[12px] text-paper opacity-0 transition-all hover:scale-110 hover:bg-accent group-hover:opacity-100 sm:-right-2 sm:-top-2 sm:h-[26px] sm:w-[26px] sm:text-[14px]"
+                    >
+                      ×
+                    </button>
+                    <div
+                      data-book
+                      className="shelf-book transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:[transform:rotateY(-8deg)]"
+                      style={{ transformStyle: 'preserve-3d' }}
+                    >
+                      <BookCover journal={b} />
+                    </div>
+                  </div>
+                </div>
+              )
+            })
+          )}
+        </main>
+      </div>
 
       {/* 新建日记本弹层 */}
       <Modal
@@ -451,6 +477,9 @@ export default function BookshelfPage() {
           </button>
         </div>
       </Modal>
+
+      {/* 问书架弹层 */}
+      <AskShelfModal open={askOpen} onClose={() => setAskOpen(false)} />
 
       {/* 个人信息弹层 */}
       <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />

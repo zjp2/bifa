@@ -16,6 +16,8 @@ model User {
   password  String
   createdAt DateTime @default(now()) @map("created_at")
   journals  Journal[]
+  mcpTokens McpToken[]
+  askHistory AskHistory[]
 
   @@map("users")
 }
@@ -58,6 +60,58 @@ model Entry {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  chunks    EntryChunk[]
 
   @@map("entries")
+}
+
+/// 条目切分后的检索片段：一段正文一行；向量用 Json 存（SQLite 没有向量类型）
+model EntryChunk {
+  id        String   @id @default(uuid())
+  entryId   String   @map("entry_id")
+  seq       Int
+  text      String
+  /// 本段里被高亮或批注的文字（<mark> / span.highlight-red），没有则为 null
+  highlight String?
+  /// 片段向量；未配置嵌入接口时为 null，只走关键词检索
+  embedding Json?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  entry     Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@unique([entryId, seq])
+  @@index([entryId])
+  @@map("entry_chunks")
+}
+
+/// MCP 访问令牌：只存哈希，可撤销；明文只在签发时显示一次
+model McpToken {
+  id         String    @id @default(uuid())
+  userId     String    @map("user_id")
+  name       String
+  tokenHash  String    @unique @map("token_hash")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastUsedAt DateTime? @map("last_used_at")
+  revokedAt  DateTime? @map("revoked_at")
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("mcp_tokens")
+}
+
+/// 问书架的历史问答：一次提问 + 回答 + 引用出处，供「历史记录」回看
+model AskHistory {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  question  String
+  answer    String
+  /// 回答引用的日记片段，与 /ai/ask 返回的 citations 同构
+  citations Json     @default("[]")
+  /// 检索方式：hybrid / keyword
+  mode      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("ask_history")
 }

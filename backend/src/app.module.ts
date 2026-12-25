@@ -5,6 +5,9 @@ import { AuthModule } from './auth/auth.module';
 import { JournalsModule } from './journals/journals.module';
 import { ChaptersModule } from './chapters/chapters.module';
 import { EntriesModule } from './entries/entries.module';
+import { RetrievalModule } from './retrieval/retrieval.module';
+import { McpModule } from './mcp/mcp.module';
+import { AiModule } from './ai/ai.module';
 
 @Module({
   imports: [
@@ -16,6 +19,9 @@ import { EntriesModule } from './entries/entries.module';
     JournalsModule,
     ChaptersModule,
     EntriesModule,
+    RetrievalModule,
+    McpModule,
+    AiModule,
   ],
 })
 export class AppModule {}
