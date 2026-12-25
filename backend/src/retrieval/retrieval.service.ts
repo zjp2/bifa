@@ -1,7 +1,7 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { EmbeddingService } from './embedding.service';
+import { EmbeddingService, type EmbeddingOverride } from './embedding.service';
 import { chunkHtml, htmlToText } from './chunking';
 
 export type RelatedBy = 'tag' | 'date' | 'highlight';
@@ -138,19 +138,23 @@ export class RetrievalService {
   }
 
   /** 重建一个条目的片段索引；向量化失败时只存文字，检索退回关键词 */
-  async indexEntry(entryId: string): Promise<number> {
+  async indexEntry(
+    entryId: string,
+    embedOverride?: EmbeddingOverride,
+  ): Promise<number> {
     const entry = await this.prisma.entry.findUnique({
       where: { id: entryId },
     });
     if (!entry) return 0;
     const chunks = chunkHtml(entry.content ?? '');
     let vectors: number[][] | null = null;
-    if (this.embedding.enabled && chunks.length > 0) {
+    if (this.embedding.enabledWith(embedOverride) && chunks.length > 0) {
       try {
         vectors = await this.embedding.embed(
           chunks.map((c) =>
             entry.title ? `${entry.title}｜${c.text}` : c.text,
           ),
+          embedOverride,
         );
       } catch (e) {
         this.logger.warn(
@@ -180,14 +184,19 @@ export class RetrievalService {
   }
 
   /** 重建某个用户的全部索引（配好嵌入接口后用它补向量） */
-  async reindexUser(userId: string) {
+  async reindexUser(userId: string, embedOverride?: EmbeddingOverride) {
     const entries = await this.prisma.entry.findMany({
       where: { chapter: { journal: { ownerId: userId } } },
       select: { id: true },
     });
     let chunks = 0;
-    for (const e of entries) chunks += await this.indexEntry(e.id);
-    return { entries: entries.length, chunks, mode: this.mode };
+    for (const e of entries)
+      chunks += await this.indexEntry(e.id, embedOverride);
+    return {
+      entries: entries.length,
+      chunks,
+      mode: this.embedding.enabledWith(embedOverride) ? 'hybrid' : 'keyword',
+    };
   }
 
   private async loadChunks(
@@ -230,7 +239,11 @@ export class RetrievalService {
   }
 
   /** 混合检索：向量管「说法不同、意思一样」，关键词管「标识必须精确命中」 */
-  async search(userId: string, params: SearchParams) {
+  async search(
+    userId: string,
+    params: SearchParams,
+    embedOverride?: EmbeddingOverride,
+  ) {
     const query = (params.query ?? '').trim();
     const topK = Math.min(Math.max(params.topK ?? 5, 1), 20);
     if (!query) return { mode: this.mode, query, total: 0, hits: [] };
@@ -244,12 +257,30 @@ export class RetrievalService {
 
     let mode: 'hybrid' | 'keyword' = 'keyword';
     let vectors: Array<number | null> = rows.map(() => null);
-    if (
-      this.embedding.enabled &&
-      rows.some((row) => Array.isArray(row.embedding))
-    ) {
+    if (this.embedding.enabledWith(embedOverride)) {
       try {
-        const [q] = await this.embedding.embed([query]);
+        // 旧片段可能还没有向量（例如首次用自带 Key 检索）：先补算并写回，避免每次都重复调用嵌入接口
+        const missing = rows.filter((row) => !Array.isArray(row.embedding));
+        if (missing.length > 0) {
+          const fresh = await this.embedding.embed(
+            missing.map((row) =>
+              row.entry.title
+                ? `${row.entry.title}｜${row.text}`
+                : row.text,
+            ),
+            embedOverride,
+          );
+          for (let i = 0; i < missing.length; i++) {
+            missing[i].embedding = fresh[i];
+            await this.prisma.entryChunk
+              .update({
+                where: { id: missing[i].id },
+                data: { embedding: fresh[i] },
+              })
+              .catch(() => undefined);
+          }
+        }
+        const [q] = await this.embedding.embed([query], embedOverride);
         vectors = rows.map((row) => cosine(q, row.embedding));
         mode = 'hybrid';
       } catch (e) {

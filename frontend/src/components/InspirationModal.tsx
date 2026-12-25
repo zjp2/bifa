@@ -94,7 +94,7 @@ export default function InspirationModal({
           <button
             type="button"
             onClick={() => setTemplateEditorOpen(true)}
-            className="flex items-center gap-1 rounded-book border border-gold/50 bg-[rgba(154,123,58,0.1)] px-2.5 py-1 font-cn text-[11px] text-gold transition-colors hover:bg-[rgba(154,123,58,0.25)]"
+            className="flex items-center gap-1 rounded-book border border-gold/50 bg-gold/10 px-2.5 py-1 font-cn text-[11px] text-gold transition-colors hover:bg-gold/25"
           >
             <span>✎</span> 管理素材
           </button>
@@ -121,7 +121,7 @@ export default function InspirationModal({
 
         {/* 生成的故事展示 */}
         {story && (
-          <div className="animate-fadeIn rounded-book border border-margin-line bg-[rgba(154,123,58,0.06)] p-4">
+          <div className="animate-fadeIn rounded-book border border-margin-line bg-gold/[0.06] p-4">
             <div className="mb-2 text-center font-latin text-[11px] italic tracking-wider text-ink-faded">
               · 今日所得 ·
             </div>
@@ -143,7 +143,7 @@ export default function InspirationModal({
                   onClick={() => handleSelectVariation(v)}
                   className={`rounded-book border p-2.5 text-left transition-all hover:border-ink ${
                     story === v
-                      ? 'border-accent bg-[rgba(138,47,31,0.08)]'
+                      ? 'border-accent bg-accent/[0.08]'
                       : 'border-margin-line bg-paper-deep/50'
                   }`}
                 >

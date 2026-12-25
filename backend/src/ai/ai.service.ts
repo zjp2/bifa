@@ -16,6 +16,11 @@ const SYSTEM_PROMPT = [
 /** 每人最多保留的历史条数，超出后自动清掉最旧的 */
 const HISTORY_KEEP = 200;
 
+function pick(value?: string): string | undefined {
+  const v = (value ?? '').trim();
+  return v || undefined;
+}
+
 @Injectable()
 export class AiService {
   private readonly logger = new Logger(AiService.name);
@@ -28,18 +33,34 @@ export class AiService {
 
   /** 先检索、再让模型基于片段作答；引用随答案一起返回，并落一条历史记录 */
   async ask(userId: string, dto: AskDto) {
-    if (!this.chat.enabled) {
+    // 用户自带的模型配置（随本次请求传入）优先；没带就用服务器 .env 里的默认配置
+    const apiKey = pick(dto.apiKey);
+    const baseUrl = pick(dto.baseUrl);
+    const chatOverride = apiKey
+      ? { baseUrl, apiKey, model: pick(dto.chatModel) }
+      : undefined;
+    if (!this.chat.enabledWith(chatOverride)) {
       throw new ServiceUnavailableException(
-        '问答模型未配置：请在 backend/.env 里设置 CHAT_MODEL，并填好 EMBEDDING_API_KEY（或单独的 CHAT_API_KEY）',
+        '问答模型未配置：请在「问书架」右上角的「模型设置」里填入你自己的 API Key 与模型名（或由管理员在服务器 backend/.env 配置）',
       );
     }
 
-    const found = await this.retrieval.search(userId, {
-      query: dto.question,
-      journalId: dto.journalId,
-      chapterId: dto.chapterId,
-      topK: dto.topK ?? 5,
-    });
+    const embeddingModel = pick(dto.embeddingModel);
+    const embedOverride =
+      apiKey && embeddingModel
+        ? { baseUrl, apiKey, model: embeddingModel }
+        : undefined;
+
+    const found = await this.retrieval.search(
+      userId,
+      {
+        query: dto.question,
+        journalId: dto.journalId,
+        chapterId: dto.chapterId,
+        topK: dto.topK ?? 5,
+      },
+      embedOverride,
+    );
 
     const citations = found.hits.map((hit, i) => ({
       index: i + 1,
@@ -84,7 +105,7 @@ export class AiService {
             '\n\n书架里检索到的片段（按相关度排序）：\n' +
             context,
         },
-      ]);
+      ], chatOverride);
     }
 
     const result = { answer, citations, mode: found.mode };

@@ -10,10 +10,12 @@ interface Props {
   journal: Journal
   /** 移动端选中条目后关闭抽屉 */
   onNavigate?: () => void
+  /** 打开主题色弹层 */
+  onOpenTheme?: () => void
 }
 
 /** 章节树：可折叠 / 重命名 / 删除 / 显示条目数；点击条目进入编辑 */
-export default function ChapterTree({ journal, onNavigate }: Props) {
+export default function ChapterTree({ journal, onNavigate, onOpenTheme }: Props) {
   const navigate = useNavigate()
   const { entryId } = useParams()
   const toast = useUIStore((s) => s.toast)
@@ -112,15 +114,15 @@ export default function ChapterTree({ journal, onNavigate }: Props) {
   return (
     <div className="flex h-full flex-col">
       {/* 标题区 */}
-      <div className="border-b border-[rgba(243,234,215,0.15)] px-[22px] pb-4 pt-[22px]">
+      <div className="border-b border-shelf-fg/15 px-[22px] pb-4 pt-[22px]">
         <h2
-          className="font-brush text-[26px] leading-tight text-paper"
+          className="font-brush text-[26px] leading-tight text-shelf-fg"
           style={{ letterSpacing: '2px', textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
         >
           {journal.name}
         </h2>
         {journal.desc && (
-          <p className="mt-1 font-latin text-xs italic tracking-wide text-paper-shadow">
+          <p className="mt-1 font-latin text-xs italic tracking-wide text-shelf-fg-dim">
             {journal.desc}
           </p>
         )}
@@ -128,14 +130,14 @@ export default function ChapterTree({ journal, onNavigate }: Props) {
 
       {/* 目录标题 + 新建章节按钮 */}
       <div className="flex items-center justify-between px-[22px] pt-3.5 pb-2">
-        <span className="font-latin text-[11px] uppercase tracking-[4px] text-paper-shadow">
-          <span className="mr-2 text-gold opacity-70">§</span>
+        <span className="font-latin text-[11px] uppercase tracking-[4px] text-shelf-fg-dim">
+          <span className="mr-2 text-shelf-gold opacity-70">§</span>
           目录 · Contents
         </span>
         <button
           onClick={openNewChapter}
           title="新建章节"
-          className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-[rgba(243,234,215,0.3)] font-latin text-sm leading-none text-paper transition-all hover:rotate-90 hover:border-gold hover:bg-gold hover:text-shelf-deep"
+          className="flex h-[22px] w-[22px] items-center justify-center rounded-full border border-shelf-fg/30 font-latin text-sm leading-none text-shelf-fg transition-all hover:rotate-90 hover:border-shelf-gold hover:bg-shelf-gold hover:text-shelf-deep"
         >
           +
         </button>
@@ -144,8 +146,8 @@ export default function ChapterTree({ journal, onNavigate }: Props) {
       {/* 章节列表 */}
       <div className="flex-1 overflow-y-auto px-3.5 pb-4">
         {journal.chapters.length === 0 ? (
-          <div className="px-5 py-7 text-center font-latin text-[13px] italic leading-relaxed text-paper-shadow">
-            <span className="mb-1.5 block text-3xl text-[rgba(243,234,215,0.3)]">§</span>
+          <div className="px-5 py-7 text-center font-latin text-[13px] italic leading-relaxed text-shelf-fg-dim">
+            <span className="mb-1.5 block text-3xl text-shelf-fg/30">§</span>
             尚无章节
             <br />
             点击上方"+"新建一章
@@ -162,25 +164,25 @@ export default function ChapterTree({ journal, onNavigate }: Props) {
                 {/* 章节头 */}
                 <div
                   onClick={() => toggleChapter(c.id)}
-                  className="group flex cursor-pointer items-center gap-2 rounded-[3px] border border-transparent px-2.5 py-2.5 transition-colors hover:bg-[rgba(243,234,215,0.05)]"
+                  className="group flex cursor-pointer items-center gap-2 rounded-[3px] border border-transparent px-2.5 py-2.5 transition-colors hover:bg-shelf-fg/5"
                 >
                   <span
-                    className="w-3 flex-shrink-0 text-center font-latin text-xs text-gold transition-transform"
+                    className="w-3 flex-shrink-0 text-center font-latin text-xs text-shelf-gold transition-transform"
                     style={{ transform: isCollapsed ? 'rotate(-90deg)' : 'none' }}
                   >
                     ▾
                   </span>
-                  <span className="flex-1 truncate font-cn text-sm font-medium text-paper">
+                  <span className="flex-1 truncate font-cn text-sm font-medium text-shelf-fg">
                     {c.name}
                   </span>
-                  <span className="rounded-lg bg-[rgba(243,234,215,0.08)] px-[7px] py-px font-latin text-[11px] italic text-paper-shadow">
+                  <span className="rounded-lg bg-shelf-fg/[0.08] px-[7px] py-px font-latin text-[11px] italic text-shelf-fg-dim">
                     {c.entries.length}
                   </span>
                   <span className="flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
                     <button
                       onClick={(e) => onAddEntry(c, e)}
                       title="新建一则"
-                      className="rounded-[2px] border-none bg-transparent px-1 py-0.5 font-cn text-[13px] leading-none text-paper-shadow hover:bg-[rgba(243,234,215,0.08)] hover:text-gold"
+                      className="rounded-[2px] border-none bg-transparent px-1 py-0.5 font-cn text-[13px] leading-none text-shelf-fg-dim hover:bg-shelf-fg/[0.08] hover:text-shelf-gold"
                     >
                       +
                     </button>
@@ -190,14 +192,14 @@ export default function ChapterTree({ journal, onNavigate }: Props) {
                         openRename(c)
                       }}
                       title="重命名"
-                      className="rounded-[2px] border-none bg-transparent px-1 py-0.5 text-[13px] leading-none text-paper-shadow hover:bg-[rgba(243,234,215,0.08)] hover:text-gold"
+                      className="rounded-[2px] border-none bg-transparent px-1 py-0.5 text-[13px] leading-none text-shelf-fg-dim hover:bg-shelf-fg/[0.08] hover:text-shelf-gold"
                     >
                       ✎
                     </button>
                     <button
                       onClick={(e) => onDeleteChapter(c, e)}
                       title="删除章节"
-                      className="rounded-[2px] border-none bg-transparent px-1 py-0.5 text-[13px] leading-none text-paper-shadow hover:bg-[rgba(243,234,215,0.08)] hover:text-accent-soft"
+                      className="rounded-[2px] border-none bg-transparent px-1 py-0.5 text-[13px] leading-none text-shelf-fg-dim hover:bg-shelf-fg/[0.08] hover:text-shelf-accent"
                     >
                       ×
                     </button>
@@ -211,12 +213,12 @@ export default function ChapterTree({ journal, onNavigate }: Props) {
                     maxHeight: isCollapsed ? 0 : 2000,
                     marginLeft: '18px',
                     paddingLeft: '18px',
-                    borderLeft: '1px dashed rgba(243,234,215,0.15)',
+                    borderLeft: '1px dashed rgb(var(--shelf-fg-rgb) / 0.15)',
                   }}
                 >
                   <div className="py-0.5 pb-1.5">
                     {c.entries.length === 0 ? (
-                      <div className="px-2.5 py-1.5 font-latin text-xs italic text-paper-shadow opacity-60">
+                      <div className="px-2.5 py-1.5 font-latin text-xs italic text-shelf-fg-dim opacity-60">
                         — 此章尚无篇章 —
                       </div>
                     ) : (
@@ -228,26 +230,26 @@ export default function ChapterTree({ journal, onNavigate }: Props) {
                             onClick={() => onEntryClick(en.id)}
                             className={`group relative flex cursor-pointer items-center gap-2 rounded-[3px] border-l-2 px-2.5 py-1.5 transition-all animate-inkDrop ${
                               active
-                                ? 'border-accent bg-[rgba(154,123,58,0.18)]'
-                                : 'border-transparent hover:border-gold hover:bg-[rgba(243,234,215,0.05)]'
+                                ? 'border-shelf-accent bg-shelf-gold/[0.18]'
+                                : 'border-transparent hover:border-shelf-gold hover:bg-shelf-fg/5'
                             }`}
                             style={{ animationDelay: `${ei * 0.05}s` }}
                           >
                             {active && (
-                              <span className="absolute -left-[18px] top-1/2 h-3/5 w-[3px] -translate-y-1/2 rounded-r-[3px] bg-gold" />
+                              <span className="absolute -left-[18px] top-1/2 h-3/5 w-[3px] -translate-y-1/2 rounded-r-[3px] bg-shelf-gold" />
                             )}
                             <span
                               className={`h-[5px] w-[5px] flex-shrink-0 rounded-full ${
-                                active ? 'bg-gold opacity-100' : 'bg-paper-shadow opacity-60'
+                                active ? 'bg-shelf-gold opacity-100' : 'bg-shelf-fg-dim opacity-60'
                               }`}
                             />
-                            <span className="flex-1 truncate font-cn text-[13px] text-paper">
+                            <span className="flex-1 truncate font-cn text-[13px] text-shelf-fg">
                               {en.title || '无题'}
                             </span>
                             <button
                               onClick={(e) => onDeleteEntry(en.id, e)}
                               title="删除"
-                              className="border-none bg-transparent px-1 text-xs text-paper-shadow opacity-0 transition-opacity hover:text-accent-soft group-hover:opacity-100"
+                              className="border-none bg-transparent px-1 text-xs text-shelf-fg-dim opacity-0 transition-opacity hover:text-shelf-accent group-hover:opacity-100"
                             >
                               ×
                             </button>
@@ -263,9 +265,25 @@ export default function ChapterTree({ journal, onNavigate }: Props) {
         )}
       </div>
 
+      {/* 主题色入口 */}
+      {onOpenTheme && (
+        <div className="border-t border-shelf-fg/[0.12] px-[22px] pt-3">
+          <button
+            type="button"
+            onClick={onOpenTheme}
+            className="mb-3 flex w-full items-center justify-between rounded-book border border-shelf-fg/15 bg-shelf-fg/[0.04] px-3 py-2 font-cn text-[12px] tracking-wide text-shelf-fg-dim transition-colors hover:border-shelf-gold hover:text-shelf-gold"
+          >
+            <span>
+              <span className="mr-1.5">◐</span>主题色
+            </span>
+            <span className="font-latin text-[10px] italic opacity-70">Theme</span>
+          </button>
+        </div>
+      )}
+
       {/* 页脚箴言 */}
-      <div className="border-t border-[rgba(243,234,215,0.12)] px-[22px] pt-3.5 pb-[22px] font-latin text-[11px] italic leading-relaxed tracking-wide text-paper-shadow">
-        <span className="mr-1 text-[22px] text-gold leading-none align-[-6px]">"</span>
+      <div className="border-t border-shelf-fg/[0.12] px-[22px] pt-3.5 pb-[22px] font-latin text-[11px] italic leading-relaxed tracking-wide text-shelf-fg-dim">
+        <span className="mr-1 text-[22px] text-shelf-gold leading-none align-[-6px]">"</span>
         每一卷书，
         <br />
         都是一段时光的标本。

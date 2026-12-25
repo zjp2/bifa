@@ -98,7 +98,7 @@ export default function TemplateEditorModal({ open, onClose }: Props) {
       </div>
 
       {/* 分类描述 */}
-      <div className="mb-3 rounded-book border border-margin-line bg-[rgba(154,123,58,0.06)] px-3 py-2">
+      <div className="mb-3 rounded-book border border-margin-line bg-gold/[0.06] px-3 py-2">
         <div className="font-latin text-[11px] italic tracking-wider text-ink-faded">
           · {categoryMeta.hint} · 内置 {builtin.length} 条{user.length > 0 ? ` · 自定义 ${user.length} 条` : ''}
         </div>
@@ -161,7 +161,7 @@ export default function TemplateEditorModal({ open, onClose }: Props) {
           )}
         </div>
         {user.length > 0 ? (
-          <div className="max-h-[120px] overflow-y-auto rounded-book border border-gold/30 bg-[rgba(154,123,58,0.08)] p-2">
+          <div className="max-h-[120px] overflow-y-auto rounded-book border border-gold/30 bg-gold/[0.08] p-2">
             <div className="space-y-1">
               {user.map((item, i) => (
                 <div
@@ -192,7 +192,7 @@ export default function TemplateEditorModal({ open, onClose }: Props) {
 
       {/* 提示信息 */}
       {toastMsg && (
-        <div className="animate-fadeIn mt-2 rounded-book border border-gold bg-[rgba(154,123,58,0.1)] px-3 py-2 text-center font-cn text-[12px] text-ink">
+        <div className="animate-fadeIn mt-2 rounded-book border border-gold bg-gold/10 px-3 py-2 text-center font-cn text-[12px] text-ink">
           {toastMsg}
         </div>
       )}
