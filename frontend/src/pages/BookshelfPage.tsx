@@ -10,6 +10,7 @@ import OpeningBookOverlay from '@/components/OpeningBookOverlay'
 import InspirationModal from '@/components/InspirationModal'
 import AskShelfModal from '@/components/AskShelfModal'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import ThemeModal from '@/components/ThemeModal'
 import { BOOK_COLORS, type Journal } from '@/types'
 import { initialsOf } from '@/utils'
 import { getDailyQuote } from '@/data/quotes'
@@ -24,6 +25,7 @@ export default function BookshelfPage() {
 
   const [modalOpen, setModalOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [themeOpen, setThemeOpen] = useState(false)
   const [inspirationOpen, setInspirationOpen] = useState(false)
   const [askOpen, setAskOpen] = useState(false)
   const [openingBook, setOpeningBook] = useState<{ journal: Journal; rect: DOMRect } | null>(null)
@@ -177,7 +179,7 @@ export default function BookshelfPage() {
       <header className="relative px-5 pb-5 pt-10 text-center md:px-10 md:pb-8 md:pt-[60px]">
         <div
           className="font-brush text-[48px] leading-none text-ink md:text-[72px]"
-          style={{ letterSpacing: '8px', textShadow: '2px 2px 0 rgba(154,123,58,0.15)' }}
+          style={{ letterSpacing: '8px', textShadow: '2px 2px 0 rgb(var(--gold-rgb) / 0.15)' }}
         >
           墨笺
         </div>
@@ -195,7 +197,7 @@ export default function BookshelfPage() {
         <section className="mx-auto max-w-[1100px] px-4 pb-6 md:px-10">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
             {/* 每日一言 */}
-            <div className="animate-fadeIn rounded-book border border-margin-line bg-[rgba(255,251,240,0.7)] p-4 md:p-5">
+            <div className="animate-fadeIn rounded-book border border-margin-line bg-surface/70 p-4 md:p-5">
               <div className="mb-2 flex items-center gap-2">
                 <span className="font-latin text-xs tracking-wider text-gold">❦</span>
                 <span className="font-latin text-[11px] italic uppercase tracking-[3px] text-ink-faded">
@@ -209,7 +211,7 @@ export default function BookshelfPage() {
             </div>
 
             {/* 写作统计 */}
-            <div className="animate-fadeIn rounded-book border border-margin-line bg-[rgba(255,251,240,0.7)] p-4 md:p-5" style={{ animationDelay: '0.1s' }}>
+            <div className="animate-fadeIn rounded-book border border-margin-line bg-surface/70 p-4 md:p-5" style={{ animationDelay: '0.1s' }}>
               <div className="mb-2 flex items-center gap-2">
                 <span className="font-latin text-xs tracking-wider text-gold">§</span>
                 <span className="font-latin text-[11px] italic uppercase tracking-[3px] text-ink-faded">
@@ -239,7 +241,7 @@ export default function BookshelfPage() {
             </div>
 
             {/* 最近日记 */}
-            <div className="animate-fadeIn rounded-book border border-margin-line bg-[rgba(255,251,240,0.7)] p-4 md:p-5" style={{ animationDelay: '0.2s' }}>
+            <div className="animate-fadeIn rounded-book border border-margin-line bg-surface/70 p-4 md:p-5" style={{ animationDelay: '0.2s' }}>
               <div className="mb-2 flex items-center gap-2">
                 <span className="font-latin text-xs tracking-wider text-gold">·</span>
                 <span className="font-latin text-[11px] italic uppercase tracking-[3px] text-ink-faded">
@@ -254,7 +256,7 @@ export default function BookshelfPage() {
                       onClick={() => {
                         navigate(`/journal/${e.journalId}`)
                       }}
-                      className="flex w-full items-center justify-between gap-2 rounded-book px-2 py-1.5 text-left transition-colors hover:bg-[rgba(154,123,58,0.08)]"
+                      className="flex w-full items-center justify-between gap-2 rounded-book px-2 py-1.5 text-left transition-colors hover:bg-gold/[0.08]"
                     >
                       <span className="truncate font-cn text-[13px] text-ink-soft">
                         {e.title}
@@ -288,16 +290,24 @@ export default function BookshelfPage() {
           <button
             onClick={() => setAskOpen(true)}
             title="问书架"
-            className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-gold bg-[rgba(154,123,58,0.12)] px-2.5 py-1.5 font-cn text-[12px] tracking-wide text-gold transition-all hover:scale-105 hover:bg-[rgba(154,123,58,0.25)] md:px-4 md:py-2 md:text-[13px]"
+            className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-gold bg-gold/[0.12] px-2.5 py-1.5 font-cn text-[12px] tracking-wide text-gold transition-all hover:scale-105 hover:bg-gold/25 md:px-4 md:py-2 md:text-[13px]"
           >
             <span className="text-[13px] md:text-sm">✦</span>
             <span>问书架</span>
+          </button>
+          {/* 主题色入口 */}
+          <button
+            onClick={() => setThemeOpen(true)}
+            title="主题色"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-margin-line bg-surface/60 text-ink-soft transition-all hover:scale-105 hover:border-accent hover:text-accent md:h-9 md:w-9"
+          >
+            <span className="text-[15px] leading-none md:text-base">◐</span>
           </button>
           {/* 灵感阁入口 */}
           <button
             onClick={() => setInspirationOpen(true)}
             title="灵感阁"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold bg-[rgba(154,123,58,0.15)] text-gold transition-all hover:scale-105 hover:bg-[rgba(154,123,58,0.3)] md:h-9 md:w-9"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold bg-gold/15 text-gold transition-all hover:scale-105 hover:bg-gold/30 md:h-9 md:w-9"
           >
             <span className="text-sm md:text-base">✦</span>
           </button>
@@ -306,7 +316,7 @@ export default function BookshelfPage() {
             <button
               onClick={() => setProfileOpen(true)}
               title="个人信息"
-              className="avatar-pulse flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-cn text-[12px] font-medium text-paper transition-transform hover:scale-105 md:h-9 md:w-9 md:text-[13px]"
+              className="avatar-pulse flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-cn text-[12px] font-medium text-on-accent transition-transform hover:scale-105 md:h-9 md:w-9 md:text-[13px]"
               style={{ background: 'linear-gradient(135deg, var(--accent), var(--gold))' }}
             >
               {initialsOf(user.name)}
@@ -438,14 +448,14 @@ export default function BookshelfPage() {
             <div
               className="relative flex h-[60px] w-[80px] shrink-0 items-center justify-center overflow-hidden rounded-[3px] border-2"
               style={{
-                background: `linear-gradient(135deg, ${color} 0%, rgba(0,0,0,0.4) 100%)`,
+                background: color,
                 borderColor: 'var(--margin-line)',
               }}
             >
               {coverImage ? (
                 <img src={coverImage} alt="封面预览" className="h-full w-full object-cover" />
               ) : (
-                <span className="font-latin text-[10px] italic text-[rgba(243,234,215,0.6)]">空</span>
+                <span className="font-latin text-[10px] italic text-shelf-fg/60">空</span>
               )}
             </div>
             <div className="flex flex-col gap-1.5">
@@ -483,6 +493,9 @@ export default function BookshelfPage() {
 
       {/* 个人信息弹层 */}
       <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
+
+      {/* 主题色弹层 */}
+      <ThemeModal open={themeOpen} onClose={() => setThemeOpen(false)} />
 
       {/* 灵感阁弹层：默认收录到第一个日记本的第一章 */}
       <InspirationModal

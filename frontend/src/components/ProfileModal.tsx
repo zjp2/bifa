@@ -35,9 +35,9 @@ export default function ProfileModal({ open, onClose }: Props) {
   return (
     <Modal open={open} onClose={onClose} title="墨客档案" subtitle="— My Profile —">
       {/* 用户卡 */}
-      <div className="mb-5 flex items-center gap-4 rounded-book border border-margin-line bg-[rgba(154,123,58,0.06)] p-4">
+      <div className="mb-5 flex items-center gap-4 rounded-book border border-margin-line bg-gold/[0.06] p-4">
         <div
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full font-cn text-xl font-medium text-paper shadow-[0_2px_8px_rgba(0,0,0,0.2)]"
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full font-cn text-xl font-medium text-on-accent shadow-[0_2px_8px_rgba(0,0,0,0.2)]"
           style={{ background: 'linear-gradient(135deg, var(--accent), var(--gold))' }}
         >
           {initialsOf(user.name)}
@@ -46,7 +46,7 @@ export default function ProfileModal({ open, onClose }: Props) {
           <div className="flex items-center gap-2">
             <span className="truncate font-cn text-lg font-semibold text-ink">{user.name}</span>
             {isGuest && (
-              <span className="rounded-book bg-[rgba(138,47,31,0.1)] px-1.5 py-px font-latin text-[10px] uppercase tracking-wider text-accent">
+              <span className="rounded-book bg-accent/10 px-1.5 py-px font-latin text-[10px] uppercase tracking-wider text-accent">
                 guest
               </span>
             )}

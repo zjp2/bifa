@@ -86,6 +86,11 @@ export interface AskInput {
   journalId?: string
   chapterId?: string
   topK?: number
+  /** 用户自带的模型配置：仅随本次请求发送，不落库（见问书架「模型设置」） */
+  baseUrl?: string
+  apiKey?: string
+  chatModel?: string
+  embeddingModel?: string
 }
 
 /** 问书架：命中的日记出处 */
