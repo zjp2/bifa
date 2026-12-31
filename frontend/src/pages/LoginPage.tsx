@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import { useUIStore } from '@/store/uiStore'
+import BeianFooter from '@/components/BeianFooter'
 
 type Mode = 'login' | 'register'
 
@@ -17,7 +18,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
 
-  // 已登录则直接跳走
   useEffect(() => {
     if (user) navigate('/', { replace: true })
   }, [user, navigate])
@@ -64,126 +64,120 @@ export default function LoginPage() {
   }
 
   return (
-    <div
-      className="flex h-[100dvh] w-full items-center justify-center overflow-y-auto p-6"
-      style={{
-        background:
-          'radial-gradient(ellipse at top, rgba(154,123,58,0.15), transparent 60%), linear-gradient(180deg, var(--paper) 0%, var(--paper-deep) 100%)',
-      }}
-    >
-      <div className="animate-slideUp relative w-full max-w-[420px] rounded-[8px] border border-paper-shadow bg-paper p-12 px-9 pb-10 shadow-card">
-        {/* 内描边装饰 */}
-        <div className="pointer-events-none absolute inset-[10px] rounded-[4px] border border-margin-line" />
-
+    <div className="flex h-[100dvh] w-full items-center justify-center overflow-y-auto bg-paper p-5">
+      <div className="animate-slideUp w-full max-w-[400px] rounded-[18px] border border-margin-line/80 bg-surface p-8 shadow-card sm:p-9">
         {/* 品牌标识 */}
-        <div className="mb-9 text-center">
-          <div
-            className="font-brush text-[52px] leading-none text-ink"
-            style={{ letterSpacing: '6px', textShadow: '1px 2px 0 rgba(154,123,58,0.2)' }}
-          >
-            墨笺
-          </div>
-          <div className="mt-1.5 font-latin text-[13px] uppercase tracking-[6px] text-ink-faded">
-            Inkwell Journal
-          </div>
-          <div className="mx-auto mt-[18px] h-px w-20 bg-gradient-to-r from-transparent via-gold to-transparent" />
+        <div className="mb-7 flex flex-col items-center text-center">
+          <div className="seal-mark mb-3.5 h-12 w-12 text-[22px]">墨</div>
+          <h1 className="font-cn text-[24px] font-semibold tracking-[0.16em] text-ink">墨笺</h1>
+          <p className="mt-1 text-[12px] text-ink-faded">笔墨随心动 · 纸上记光阴</p>
         </div>
 
-        <div className="mb-6 text-center font-latin text-[15px] italic tracking-wide text-ink-faded">
-          — 以笔墨，叩开时光之门 —
-        </div>
-
-        {/* 模式切换 */}
-        <div className="mb-6 flex items-center justify-center gap-5 font-latin text-[13px] italic tracking-wider">
+        {/* 分段式模式切换 */}
+        <div className="mb-6 grid grid-cols-2 rounded-[10px] border border-margin-line/70 bg-paper/70 p-1">
           <button
             type="button"
-            onClick={() => setMode('login')}
-            className={`border-b pb-0.5 transition-colors ${
-              mode === 'login' ? 'border-accent text-accent' : 'border-transparent text-ink-faded hover:text-ink'
+            onClick={() => {
+              setMode('login')
+              setError('')
+            }}
+            className={`rounded-[7px] py-1.5 text-[13px] font-medium transition-all ${
+              mode === 'login'
+                ? 'bg-surface text-ink shadow-sm'
+                : 'text-ink-faded hover:text-ink-soft'
             }`}
           >
-            登记 · Sign In
+            登录
           </button>
-          <span className="text-margin-line">·</span>
           <button
             type="button"
-            onClick={() => setMode('register')}
-            className={`border-b pb-0.5 transition-colors ${
-              mode === 'register' ? 'border-accent text-accent' : 'border-transparent text-ink-faded hover:text-ink'
+            onClick={() => {
+              setMode('register')
+              setError('')
+            }}
+            className={`rounded-[7px] py-1.5 text-[13px] font-medium transition-all ${
+              mode === 'register'
+                ? 'bg-surface text-ink shadow-sm'
+                : 'text-ink-faded hover:text-ink-soft'
             }`}
           >
-            新册 · Register
+            注册新册
           </button>
         </div>
 
-        {/* 姓名（仅注册） */}
-        {mode === 'register' && (
-          <div className="mb-[18px]">
-            <label className="modal-label">姓名 / Name</label>
+        {/* 表单 */}
+        <div className="space-y-4">
+          {mode === 'register' && (
+            <div>
+              <label className="modal-label">姓名</label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onKeyDown={onKey}
+                placeholder="请输入你的名字"
+                autoComplete="name"
+                className="modal-input"
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="modal-label">邮箱</label>
             <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               onKeyDown={onKey}
-              placeholder="请输入你的名字"
-              autoComplete="name"
+              placeholder="name@example.com"
+              autoComplete="email"
               className="modal-input"
             />
           </div>
-        )}
 
-        <div className="mb-[18px]">
-          <label className="modal-label">邮箱 / Email</label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            onKeyDown={onKey}
-            placeholder="name@example.com"
-            autoComplete="email"
-            className="modal-input"
-          />
+          <div>
+            <label className="modal-label">密码</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              onKeyDown={onKey}
+              placeholder="至少 4 位"
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              className="modal-input"
+            />
+          </div>
         </div>
 
-        <div className="mb-[18px]">
-          <label className="modal-label">密码 / Password</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            onKeyDown={onKey}
-            placeholder="至少 4 位"
-            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-            className="modal-input"
-          />
-        </div>
-
+        {/* 错误槽位 */}
         {error && (
-          <div className="mb-4 border-l-[3px] border-accent bg-[rgba(138,47,31,0.08)] px-3.5 py-2.5 font-cn text-[13px] text-accent">
+          <div className="mt-4 rounded-[8px] border border-accent/25 bg-accent/[0.08] px-3 py-2 text-[12.5px] text-accent">
             {error}
           </div>
         )}
 
-        <div className="mt-8 flex flex-col gap-2.5">
+        <div className="mt-6 flex flex-col gap-2.5">
           <button
             type="button"
             onClick={submit}
             disabled={loading}
-            className="btn-ink w-full disabled:opacity-70"
+            className="btn-ink h-10 w-full disabled:opacity-65"
           >
-            {loading ? '· · ·' : mode === 'login' ? '登 · 记' : '立 · 册'}
+            {loading ? '请稍候…' : mode === 'login' ? '进入书房' : '立册并进入'}
           </button>
-          <button type="button" onClick={onGuest} className="btn-ghost w-full">
-            过客 · 以访客身份进入
+          <button type="button" onClick={onGuest} className="btn-ghost h-10 w-full">
+            以访客身份体验
           </button>
         </div>
 
-        <div className="mt-[22px] text-center font-latin text-[11px] italic leading-relaxed tracking-wide text-ink-faded">
-          访客模式 · 数据仅存于浏览器本地
-          <br />
-          按 <kbd className="rounded-[3px] border border-margin-line bg-paper-deep px-1.5 py-px font-mono text-[10px] not-italic text-ink-soft">Esc</kbd> 关闭弹窗 ·
-          <kbd className="ml-1 rounded-[3px] border border-margin-line bg-paper-deep px-1.5 py-px font-mono text-[10px] not-italic text-ink-soft">Ctrl/⌘ + S</kbd> 存稿
-        </div>
+        <p className="mt-5 text-center text-[11px] leading-relaxed text-ink-faded">
+          访客模式数据仅保存于本地浏览器 ·{' '}
+          <kbd className="rounded border border-margin-line bg-paper px-1 py-px font-mono text-[10px] text-ink-soft">
+            ⌘/Ctrl + S
+          </kbd>{' '}
+          随时存稿
+        </p>
+        <BeianFooter className="!py-0 mt-1" />
       </div>
     </div>
   )

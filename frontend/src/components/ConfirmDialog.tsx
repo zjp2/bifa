@@ -22,22 +22,19 @@ export default function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   return (
-    <Modal open={open} onClose={onCancel} widthClass="max-w-[360px]">
-      <h3 className="mb-2 text-center font-cn text-lg font-semibold text-ink">{title}</h3>
-      <p className="mb-6 text-center text-sm text-ink-muted">{message}</p>
-      <div className="flex gap-3">
-        <button
-          onClick={onCancel}
-          className="flex-1 rounded-lg border border-ink-line/60 bg-paper-soft py-2 text-sm text-ink-muted transition hover:bg-ink-line/20"
-        >
+    <Modal open={open} onClose={onCancel} title={title} widthClass="max-w-[380px]">
+      <p className="mb-6 text-[13.5px] leading-relaxed text-ink-soft">{message}</p>
+      <div className="flex justify-end gap-2.5">
+        <button type="button" onClick={onCancel} className="btn-ghost">
           {cancelText}
         </button>
         <button
+          type="button"
           onClick={onConfirm}
-          className={`flex-1 rounded-lg py-2 text-sm text-paper shadow-md transition ${
+          className={`inline-flex items-center justify-center rounded-[8px] px-4 py-2 text-[13px] font-medium transition-all ${
             danger
-              ? 'bg-ink-danger hover:bg-ink-danger/90'
-              : 'bg-ink-accent hover:bg-ink-accent/90'
+              ? 'bg-accent text-on-accent shadow-sm hover:opacity-90'
+              : 'btn-ink'
           }`}
         >
           {confirmText}

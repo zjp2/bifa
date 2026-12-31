@@ -9,7 +9,7 @@ interface Props {
   onClose: () => void
 }
 
-/** 个人信息弹层：展示用户信息 + 我的书架统计 + 退出登录 */
+/** 个人信息弹层 */
 export default function ProfileModal({ open, onClose }: Props) {
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
@@ -33,54 +33,51 @@ export default function ProfileModal({ open, onClose }: Props) {
   if (!user) return null
 
   return (
-    <Modal open={open} onClose={onClose} title="墨客档案" subtitle="— My Profile —">
+    <Modal open={open} onClose={onClose} title="个人档案">
       {/* 用户卡 */}
-      <div className="mb-5 flex items-center gap-4 rounded-book border border-margin-line bg-[rgba(154,123,58,0.06)] p-4">
-        <div
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full font-cn text-xl font-medium text-paper shadow-[0_2px_8px_rgba(0,0,0,0.2)]"
-          style={{ background: 'linear-gradient(135deg, var(--accent), var(--gold))' }}
-        >
+      <div className="mb-5 flex items-center gap-3.5 rounded-[12px] border border-margin-line/75 bg-paper/60 p-4">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] bg-ink font-cn text-lg font-medium text-paper">
           {initialsOf(user.name)}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="truncate font-cn text-lg font-semibold text-ink">{user.name}</span>
+            <span className="truncate font-cn text-[16px] font-semibold text-ink">{user.name}</span>
             {isGuest && (
-              <span className="rounded-book bg-[rgba(138,47,31,0.1)] px-1.5 py-px font-latin text-[10px] uppercase tracking-wider text-accent">
-                guest
+              <span className="rounded-full bg-accent/10 px-2 py-px text-[10px] font-medium text-accent">
+                访客
               </span>
             )}
           </div>
-          <div className="truncate font-latin text-xs italic text-ink-faded">
-            {user.email || '—'}
-          </div>
+          <div className="truncate text-[12px] text-ink-faded">{user.email || '本地模式'}</div>
         </div>
       </div>
 
-      {/* 我的书架：统计 */}
+      {/* 书架统计 */}
       <div className="mb-5">
-        <div className="modal-label mb-2">
-          <span className="mr-1.5 text-gold">§</span> 我的书架
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          <Stat label="卷" value={journalCount} />
-          <Stat label="章" value={chapterCount} />
-          <Stat label="则" value={entryCount} />
+        <div className="modal-label">我的书架</div>
+        <div className="grid grid-cols-3 gap-2.5">
+          <Stat label="日记本" value={journalCount} />
+          <Stat label="章节" value={chapterCount} />
+          <Stat label="篇章" value={entryCount} />
         </div>
         <button
+          type="button"
           onClick={() => {
             onClose()
             navigate('/')
           }}
-          className="mt-3 w-full rounded-book border border-margin-line bg-paper-deep px-3 py-2 font-cn text-[13px] text-ink-soft transition-colors hover:bg-paper-shadow hover:text-ink"
+          className="btn-ghost mt-3 w-full"
         >
           前往书架 →
         </button>
       </div>
 
-      {/* 退出登录 */}
-      <div className="mt-6 flex justify-end">
-        <button onClick={onLogout} className="btn-ghost text-accent-soft hover:text-accent">
+      <div className="flex justify-end border-t border-margin-line/70 pt-4">
+        <button
+          type="button"
+          onClick={onLogout}
+          className="rounded-[8px] px-3 py-1.5 text-[13px] font-medium text-accent transition-colors hover:bg-accent/10"
+        >
           退出登录
         </button>
       </div>
@@ -90,9 +87,9 @@ export default function ProfileModal({ open, onClose }: Props) {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-book border border-margin-line bg-paper-deep px-2 py-2.5 text-center">
-      <div className="font-latin text-2xl font-semibold text-ink">{value}</div>
-      <div className="mt-0.5 font-cn text-[11px] text-ink-faded">{label}</div>
+    <div className="rounded-[10px] border border-margin-line/70 bg-paper/55 px-2 py-2.5 text-center">
+      <div className="font-cn text-xl font-semibold tabular-nums text-ink">{value}</div>
+      <div className="mt-0.5 text-[11px] text-ink-faded">{label}</div>
     </div>
   )
 }

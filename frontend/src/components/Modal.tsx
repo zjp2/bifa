@@ -10,7 +10,7 @@ interface ModalProps {
   widthClass?: string
 }
 
-/** 古籍手札风格模态弹层 */
+/** 现代书房模态弹层：单层发丝边框 + 柔和聚焦遮罩 */
 export default function Modal({
   open,
   onClose,
@@ -32,19 +32,26 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[rgba(20,12,6,0.65)] p-4 backdrop-blur-[4px] animate-backdropIn"
+      className="animate-backdropIn fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[4px]"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
     >
       <div className={`modal-card ${widthClass}`}>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="关闭"
+          title="关闭"
+          className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-[7px] text-[16px] leading-none text-ink-faded transition-colors hover:bg-paper-deep hover:text-ink"
+        >
+          ×
+        </button>
         {title && (
-          <h3 className="mb-1.5 text-center font-latin text-2xl font-semibold text-ink">{title}</h3>
-        )}
-        {subtitle && (
-          <p className="mb-6 text-center font-latin italic text-xs tracking-wider text-ink-faded">
-            {subtitle}
-          </p>
+          <div className="mb-5 pr-7">
+            <h3 className="font-cn text-[18px] font-semibold text-ink">{title}</h3>
+            {subtitle && <p className="mt-1 text-[12px] text-ink-faded">{subtitle}</p>}
+          </div>
         )}
         {children}
       </div>

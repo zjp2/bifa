@@ -11,7 +11,7 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
+    port: 5173, // 开发端口（修改本文件会触发 Vite 自动重启并重新加载 tailwind.config.js）
     proxy: {
       // 代理后端 API（后端运行在 localhost:3001）
       '/api': {

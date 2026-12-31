@@ -17,7 +17,7 @@ interface Props {
   onSave: () => void
 }
 
-/** 编辑器底部工具条 */
+/** 编辑器底部悬浮工具条：轻磨砂纸白胶囊 */
 export default function BottomToolbar({
   editor,
   onInsertImage,
@@ -26,8 +26,8 @@ export default function BottomToolbar({
 }: Props) {
   if (!editor) return null
   return (
-    <div className="sticky bottom-0 left-0 right-0 z-[5] flex justify-center gap-1.5 bg-gradient-to-t from-paper-deep via-paper-deep/80 to-transparent px-0 pb-5 pt-8">
-      <div className="ink-toolbar">
+    <div className="pointer-events-none sticky bottom-0 left-0 right-0 z-[5] flex justify-center bg-gradient-to-t from-paper via-paper/85 to-transparent px-0 pb-5 pt-10">
+      <div className="ink-toolbar pointer-events-auto">
         <button
           type="button"
           onClick={() => editor.chain().focus().undo().run()}

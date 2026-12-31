@@ -4,10 +4,11 @@ import { useAuthStore } from '@/store/authStore'
 import { useJournalStore } from '@/store/journalStore'
 import ChapterTree from '@/components/ChapterTree'
 import ProfileModal from '@/components/ProfileModal'
+import ThemeModal from '@/components/ThemeModal'
 import { IconBack, IconMenu } from '@/components/icons'
 import { initialsOf } from '@/utils'
 
-/** 书内页布局：左侧木纹章节树侧栏 + 右侧编辑器（Outlet） */
+/** 书内页布局：左侧同色系可折叠目录栏 + 右侧专注编辑区 */
 export default function JournalLayout() {
   const navigate = useNavigate()
   const { journalId } = useParams()
@@ -16,22 +17,22 @@ export default function JournalLayout() {
 
   const journal = journals.find((j) => j.id === journalId)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(true)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [themeOpen, setThemeOpen] = useState(false)
 
-  // 切换书时关闭抽屉
   useEffect(() => {
     setDrawerOpen(false)
   }, [journalId])
 
   if (!journal) {
-    // 可能是加载中或 id 无效
     return (
-      <div className="flex h-[100dvh] flex-col items-center justify-center gap-4 text-ink-faded">
-        <div className="font-latin text-[64px] text-margin-line">❦</div>
-        <p className="font-cn text-sm">
+      <div className="flex h-[100dvh] flex-col items-center justify-center gap-4 bg-paper text-ink-faded">
+        <div className="seal-mark h-11 w-11 text-lg opacity-85">墨</div>
+        <p className="font-cn text-sm text-ink-soft">
           {journals.length === 0 ? '正在展开卷帙……' : '此卷已不存在'}
         </p>
-        <button onClick={() => navigate('/')} className="btn-ghost">
+        <button type="button" onClick={() => navigate('/')} className="btn-ghost">
           ← 返回书架
         </button>
       </div>
@@ -39,58 +40,78 @@ export default function JournalLayout() {
   }
 
   return (
-    <div className="grid h-[100dvh] w-full grid-cols-[300px_1fr] max-md:grid-cols-1">
-      {/* 桌面侧栏 */}
+    <div className="flex h-[100dvh] w-full overflow-hidden bg-paper">
+      {/* 桌面可折叠侧栏 */}
       <aside
-        className="wood-texture relative h-full overflow-hidden border-r-2 border-[#1a0f08] text-paper max-md:hidden"
-        style={{
-          background: 'linear-gradient(180deg, var(--shelf) 0%, var(--shelf-deep) 100%)',
-          boxShadow: 'inset -8px 0 24px rgba(0,0,0,0.4), 4px 0 16px rgba(0,0,0,0.15)',
-        }}
+        className={`relative h-full shrink-0 overflow-hidden border-r border-margin-line/70 bg-paper-deep/65 transition-[width,opacity] duration-250 ease-out max-md:hidden ${
+          sidebarOpen ? 'w-[280px] opacity-100' : 'w-0 border-r-0 opacity-0'
+        }`}
       >
-        <ChapterTree journal={journal} />
+        <div className="h-full w-[280px]">
+          <ChapterTree
+            journal={journal}
+            onOpenTheme={() => setThemeOpen(true)}
+            onCollapseSidebar={() => setSidebarOpen(false)}
+          />
+        </div>
       </aside>
 
       {/* 右侧编辑区 */}
-      <section
-        className="relative h-full overflow-hidden animate-pageReveal"
-        style={{
-          background: 'linear-gradient(180deg, var(--paper) 0%, var(--paper-deep) 100%)',
-          boxShadow: 'inset 0 8px 20px rgba(60,40,20,0.1)',
-        }}
-      >
+      <section className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-paper animate-pageReveal">
         {/* 移动端顶栏 */}
-        <header className="safe-top sticky top-0 z-40 flex items-center justify-between border-b border-margin-line bg-[rgba(243,234,215,0.95)] px-4 py-3 backdrop-blur md:hidden">
+        <header className="safe-top sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between border-b border-margin-line/65 bg-paper/90 px-3.5 backdrop-blur-md md:hidden">
           <button
+            type="button"
             onClick={() => setDrawerOpen(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-[rgba(60,40,20,0.08)]"
-            aria-label="菜单"
+            className="flex h-9 w-9 items-center justify-center rounded-[8px] text-ink-soft transition-colors hover:bg-paper-deep hover:text-ink"
+            aria-label="目录菜单"
           >
-            <IconMenu className="text-xl" />
+            <IconMenu className="text-lg" />
           </button>
-          <div className="font-brush text-[22px] text-ink" style={{ letterSpacing: '2px' }}>
+          <div className="max-w-[55%] truncate font-cn text-[16px] font-semibold text-ink">
             {journal.name}
           </div>
-          <button
-            onClick={() => setProfileOpen(true)}
-            className="avatar-pulse flex h-9 w-9 items-center justify-center rounded-full font-cn text-[13px] font-medium text-paper transition-transform hover:scale-105"
-            style={{ background: 'linear-gradient(135deg, var(--accent), var(--gold))' }}
-            title="个人信息"
-          >
-            {initialsOf(user?.name)}
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setThemeOpen(true)}
+              className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-margin-line/80 bg-surface/70 text-[14px] text-ink-soft transition-colors hover:text-ink"
+              title="主题色"
+              aria-label="主题色"
+            >
+              ◐
+            </button>
+            <button
+              type="button"
+              onClick={() => setProfileOpen(true)}
+              className="avatar-pulse flex h-8 w-8 items-center justify-center rounded-[8px] bg-ink font-cn text-[12px] font-medium text-paper"
+              title="个人信息"
+            >
+              {initialsOf(user?.name)}
+            </button>
+          </div>
         </header>
 
-        {/* 移动端返回书架按钮（在编辑器顶部） */}
-        <Link
-          to="/"
-          className="safe-top absolute left-4 z-10 hidden items-center gap-1 font-latin text-[13px] italic tracking-wide text-paper-shadow hover:text-gold md:flex"
-          style={{ top: '24px' }}
-        >
-          <IconBack className="text-base" /> 返回书架
-        </Link>
+        {/* 桌面端侧栏收起时的悬浮工具入口 */}
+        {!sidebarOpen && (
+          <div className="absolute left-5 top-5 z-20 hidden items-center gap-1.5 md:flex">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              title="展开目录"
+              className="btn-topbar"
+            >
+              <IconMenu className="text-sm" />
+              <span>目录</span>
+            </button>
+            <Link to="/" className="btn-topbar">
+              <IconBack className="text-sm" />
+              <span>书架</span>
+            </Link>
+          </div>
+        )}
 
-        <div className="h-full overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto">
           <Outlet />
         </div>
       </section>
@@ -99,20 +120,24 @@ export default function JournalLayout() {
       {drawerOpen && (
         <div className="fixed inset-0 z-[90] md:hidden">
           <div
-            className="absolute inset-0 bg-[rgba(20,12,6,0.55)] backdrop-blur-[3px]"
+            className="animate-backdropIn absolute inset-0 bg-black/45 backdrop-blur-[3px]"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside
-            className="wood-texture absolute left-0 top-0 bottom-0 flex w-[82%] max-w-[320px] flex-col text-paper shadow-[8px_0_30px_rgba(0,0,0,0.4)]"
-            style={{ background: 'linear-gradient(180deg, var(--shelf) 0%, var(--shelf-deep) 100%)' }}
-          >
-            <ChapterTree journal={journal} onNavigate={() => setDrawerOpen(false)} />
+          <aside className="absolute bottom-0 left-0 top-0 flex w-[82%] max-w-[300px] flex-col border-r border-margin-line bg-paper-deep shadow-[12px_0_40px_rgba(0,0,0,0.2)]">
+            <ChapterTree
+              journal={journal}
+              onNavigate={() => setDrawerOpen(false)}
+              onOpenTheme={() => {
+                setDrawerOpen(false)
+                setThemeOpen(true)
+              }}
+            />
           </aside>
         </div>
       )}
 
-      {/* 个人信息弹层 */}
       <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
+      <ThemeModal open={themeOpen} onClose={() => setThemeOpen(false)} />
     </div>
   )
 }

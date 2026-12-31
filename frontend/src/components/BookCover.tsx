@@ -6,47 +6,67 @@ interface Props {
   style?: React.CSSProperties
 }
 
-/** 书封面渲染（不含外层尺寸/hover/3D 容器，仅封面内容） */
+/** 现代精装书封面：细腻书脊压痕 + 克制排印 + 干净底栏 */
 export default function BookCover({ journal: b, className = '', style }: Props) {
   const entryCount = b.chapters.reduce((s, c) => s + c.entries.length, 0)
+  const desc = b.desc || b.description || ''
+
   return (
     <div
-      className={`relative flex h-full flex-col overflow-hidden rounded-r-[6px] rounded-l-[2px] p-3 pl-4 text-paper sm:p-4 sm:pl-5 md:p-5 md:pl-7 ${className}`}
+      className={`relative flex h-full flex-col overflow-hidden rounded-l-[3px] rounded-r-[10px] p-3.5 pl-5 text-white sm:p-4 sm:pl-6 md:p-5 md:pl-7 ${className}`}
       style={{
-        background: `linear-gradient(135deg, ${b.color} 0%, rgba(0,0,0,0.5) 100%)`,
+        backgroundColor: b.color,
+        backgroundImage:
+          'linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.02) 42%, rgba(0,0,0,0.18) 100%)',
         boxShadow:
-          'inset 4px 0 0 rgba(255,255,255,0.1), inset -2px 0 8px rgba(0,0,0,0.4), 4px 6px 16px rgba(0,0,0,0.3), 8px 10px 24px rgba(0,0,0,0.15)',
+          'inset 1px 0 0 rgba(255,255,255,0.16), inset -1px 0 2px rgba(0,0,0,0.28), 0 10px 24px -10px rgba(0,0,0,0.38), 0 2px 6px rgba(0,0,0,0.14)',
         ...style,
       }}
     >
-      {/* 装订线 */}
-      <div className="absolute left-1.5 top-0 bottom-0 w-px bg-white/20 sm:left-2.5" />
-      {/* 内描边 */}
-      <div className="pointer-events-none absolute inset-1.5 left-3.5 rounded-[2px] border border-white/15 sm:inset-2 sm:left-4" />
-      <div className="mb-1 text-center font-latin text-[18px] text-white/40 sm:text-[24px]">❦</div>
-      <h3
-        className="text-center font-brush text-[20px] font-semibold leading-tight text-paper sm:text-[24px] md:text-[28px]"
-        style={{ letterSpacing: '2px', textShadow: '0 2px 4px rgba(0,0,0,0.4)' }}
-      >
+      {/* 书脊压痕 */}
+      <div
+        className="pointer-events-none absolute inset-y-0 left-0 w-3 sm:w-3.5"
+        style={{
+          background:
+            'linear-gradient(90deg, rgba(0,0,0,0.26) 0%, rgba(255,255,255,0.12) 68%, rgba(0,0,0,0.22) 86%, transparent 100%)',
+        }}
+      />
+
+      {/* 顶部微光细饰条 */}
+      <div className="mb-2.5 flex items-center justify-between text-[10px] tracking-[0.18em] text-white/55">
+        <span className="font-mono uppercase">VOL</span>
+        <span className="h-px flex-1 mx-2 bg-white/15" />
+        <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
+      </div>
+
+      {/* 书名 */}
+      <h3 className="line-clamp-2 font-cn text-[18px] font-semibold leading-snug tracking-wide text-white sm:text-[20px] md:text-[22px]">
         {b.name}
       </h3>
-      {/* 封面图：嵌入中央区域，保留封面色边框 */}
+
+      {/* 封面图（可选） */}
       {b.coverImage && (
         <div
-          className="mx-auto mt-1.5 w-[78%] overflow-hidden rounded-[2px] border border-white/25 shadow-[0_2px_8px_rgba(0,0,0,0.35)] sm:mt-2.5"
+          className="mt-2.5 w-full overflow-hidden rounded-[6px] ring-1 ring-white/20 shadow-[0_4px_12px_rgba(0,0,0,0.25)] sm:mt-3"
           style={{ aspectRatio: '4 / 3' }}
         >
           <img src={b.coverImage} alt={b.name} className="h-full w-full object-cover" />
         </div>
       )}
-      <p
-        className={`text-center font-latin text-[11px] italic leading-relaxed text-[rgba(243,234,215,0.75)] sm:text-[13px] ${
-          b.coverImage ? 'mt-1' : 'mt-1 flex-1'
-        }`}
-      >
-        {b.desc || b.description || ''}
-      </p>
-      <div className="mt-auto flex justify-between border-t border-white/15 pt-1.5 font-latin text-[10px] italic tracking-wide text-[rgba(243,234,215,0.7)] sm:pt-2 sm:text-[11px]">
+
+      {/* 题记 */}
+      {desc && (
+        <p
+          className={`line-clamp-2 font-sans text-[11px] leading-relaxed text-white/70 sm:text-[12px] ${
+            b.coverImage ? 'mt-2' : 'mt-2.5'
+          }`}
+        >
+          {desc}
+        </p>
+      )}
+
+      {/* 底部元信息 */}
+      <div className="mt-auto flex items-center justify-between border-t border-white/15 pt-2 font-sans text-[11px] tabular-nums text-white/70">
         <span>{b.chapters.length} 章</span>
         <span>{entryCount} 则</span>
       </div>

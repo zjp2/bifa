@@ -702,37 +702,35 @@ export default function EntryEditor({ entry, chapter }: Props) {
   }
 
   return (
-    <div className="relative mx-auto max-w-[720px] px-[70px] pb-[120px] pt-[70px] max-md:px-4 max-md:pb-[calc(80px+env(safe-area-inset-bottom))] max-md:pt-4">
-      {/* 章节标签 */}
-      {chapter && (
-        <div className="mb-2 text-center">
-          <span className="inline-block rounded-book border border-accent bg-[rgba(138,47,31,0.04)] px-3 py-[3px] font-latin text-xs uppercase tracking-[3px] text-accent">
-            第 · {chapter.name} · 章
+    <div className="relative mx-auto max-w-[740px] px-10 pb-[120px] pt-14 max-md:px-4 max-md:pb-[calc(88px+env(safe-area-inset-bottom))] max-md:pt-5">
+      {/* 顶部元信息：章节徽标 + 可点击日期 */}
+      <div className="mb-5 flex flex-wrap items-center gap-2.5 text-[12px] text-ink-faded">
+        {chapter && (
+          <span className="inline-flex items-center rounded-full border border-accent/25 bg-accent/[0.08] px-2.5 py-0.5 font-sans text-[11px] font-medium text-accent">
+            {chapter.name}
           </span>
-        </div>
-      )}
-
-      {/* 日期 + 装饰分割 */}
-      <div className="relative mb-9 border-b border-margin-line pb-6 text-center">
-        <div className="font-latin text-sm italic tracking-[2px] text-ink-faded">
-          {dateInfo.full} <span className="mx-1.5 text-accent not-italic">·</span>{' '}
-          <em>{dateInfo.en}</em>
-        </div>
-        <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-paper px-3 text-[18px] text-accent">
-          ❦
-        </span>
-        <input
-          type="date"
-          value={dateInfo.iso}
-          onChange={(e) => {
-            const t = new Date(e.target.value).getTime()
-            if (!Number.isNaN(t)) {
-              setDate(t)
-              scheduleSave()
-            }
-          }}
-          className="absolute right-0 top-0 border-none bg-transparent font-latin text-xs italic text-ink-faded outline-none"
-        />
+        )}
+        <label
+          title="点击修改日期"
+          className="relative inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] px-2 py-0.5 transition-colors hover:bg-paper-deep/80 hover:text-ink"
+        >
+          <span className="tabular-nums">{dateInfo.full}</span>
+          <span className="opacity-45">·</span>
+          <span className="font-latin text-[13px] italic">{dateInfo.en}</span>
+          <input
+            type="date"
+            value={dateInfo.iso}
+            onChange={(e) => {
+              const t = new Date(e.target.value).getTime()
+              if (!Number.isNaN(t)) {
+                setDate(t)
+                scheduleSave()
+              }
+            }}
+            className="absolute inset-0 cursor-pointer opacity-0"
+            aria-label="修改日期"
+          />
+        </label>
       </div>
 
       {/* 标题 */}
@@ -743,9 +741,8 @@ export default function EntryEditor({ entry, chapter }: Props) {
           setTitle(e.target.value)
           scheduleSave()
         }}
-        placeholder="此篇题目……"
-        className="mb-3 w-full border-none bg-transparent text-center font-cn text-[38px] font-semibold leading-tight text-ink outline-none max-md:text-[26px]"
-        style={{ letterSpacing: '1px' }}
+        placeholder="无题……"
+        className="mb-2.5 w-full border-none bg-transparent font-cn text-[32px] font-semibold leading-[1.3] tracking-tight text-ink outline-none placeholder:text-ink-faded/55 max-md:text-[24px]"
       />
 
       {/* 副标题 */}
@@ -756,53 +753,40 @@ export default function EntryEditor({ entry, chapter }: Props) {
           setSubtitle(e.target.value)
           scheduleSave()
         }}
-        placeholder="a quiet subtitle"
-        className="mb-3 w-full border-none bg-transparent text-center font-latin text-base italic text-ink-faded outline-none"
+        placeholder="添加一句副标题或引语……"
+        className="mb-4 w-full border-none bg-transparent font-sans text-[14.5px] leading-relaxed text-ink-soft outline-none placeholder:text-ink-faded/55"
       />
 
-      {/* 标签 */}
-      {(tags.length > 0 || tagInputOpen) && (
-        <div className="mb-5 flex flex-wrap items-center justify-center gap-1.5">
-          {tags.map((tag, i) => (
-            <span
-              key={tag}
-              className="group/tag inline-flex items-center gap-1 rounded-full border border-ink-line/50 bg-paper-soft px-2.5 py-0.5 text-xs text-ink-muted transition hover:border-ink-accent/60 hover:text-ink-accent"
-            >
-              #{tag}
-              <button
-                onClick={() => {
-                  const next = tags.filter((_, idx) => idx !== i)
-                  setTags(next)
-                  scheduleSave()
-                }}
-                className="text-ink-faded opacity-0 transition group-hover/tag:opacity-100 hover:text-ink-danger"
-                aria-label={`删除标签 ${tag}`}
-              >
-                ×
-              </button>
-            </span>
-          ))}
-          {tagInputOpen ? (
-            <input
-              autoFocus
-              value={newTag}
-              onChange={(e) => setNewTag(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ',') {
-                  e.preventDefault()
-                  const v = newTag.trim()
-                  if (v && !tags.includes(v)) {
-                    setTags([...tags, v])
-                    scheduleSave()
-                  }
-                  setNewTag('')
-                  setTagInputOpen(false)
-                } else if (e.key === 'Escape') {
-                  setNewTag('')
-                  setTagInputOpen(false)
-                }
+      {/* 标签栏 */}
+      <div className="mb-7 flex flex-wrap items-center gap-1.5 border-b border-margin-line/70 pb-5">
+        {tags.map((tag, i) => (
+          <span
+            key={tag}
+            className="group/tag inline-flex items-center gap-1 rounded-full border border-margin-line/85 bg-surface/80 px-2.5 py-0.5 text-[12px] text-ink-soft transition-colors hover:border-accent/45 hover:text-accent"
+          >
+            <span>#{tag}</span>
+            <button
+              type="button"
+              onClick={() => {
+                const next = tags.filter((_, idx) => idx !== i)
+                setTags(next)
+                scheduleSave()
               }}
-              onBlur={() => {
+              className="text-ink-faded opacity-60 transition hover:text-accent hover:opacity-100"
+              aria-label={`删除标签 ${tag}`}
+            >
+              ×
+            </button>
+          </span>
+        ))}
+        {tagInputOpen ? (
+          <input
+            autoFocus
+            value={newTag}
+            onChange={(e) => setNewTag(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ',') {
+                e.preventDefault()
                 const v = newTag.trim()
                 if (v && !tags.includes(v)) {
                   setTags([...tags, v])
@@ -810,29 +794,33 @@ export default function EntryEditor({ entry, chapter }: Props) {
                 }
                 setNewTag('')
                 setTagInputOpen(false)
-              }}
-              placeholder="输入标签后回车"
-              className="w-28 border-none bg-transparent px-1 text-center text-xs text-ink outline-none"
-            />
-          ) : null}
-          {!tagInputOpen && (
-            <button
-              onClick={() => setTagInputOpen(true)}
-              className="rounded-full border border-dashed border-ink-line/60 px-2 py-0.5 text-xs text-ink-faded transition hover:border-ink-accent hover:text-ink-accent"
-            >
-              + 标签
-            </button>
-          )}
-        </div>
-      )}
-      {tags.length === 0 && !tagInputOpen && (
-        <button
-          onClick={() => setTagInputOpen(true)}
-          className="mb-5 w-full text-center text-xs text-ink-faded/70 transition hover:text-ink-accent"
-        >
-          + 添加标签
-        </button>
-      )}
+              } else if (e.key === 'Escape') {
+                setNewTag('')
+                setTagInputOpen(false)
+              }
+            }}
+            onBlur={() => {
+              const v = newTag.trim()
+              if (v && !tags.includes(v)) {
+                setTags([...tags, v])
+                scheduleSave()
+              }
+              setNewTag('')
+              setTagInputOpen(false)
+            }}
+            placeholder="输入标签回车"
+            className="w-28 rounded-full border border-accent/50 bg-surface px-2.5 py-0.5 text-[12px] text-ink outline-none"
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setTagInputOpen(true)}
+            className="rounded-full border border-dashed border-margin-line px-2.5 py-0.5 text-[12px] text-ink-faded transition-colors hover:border-accent/60 hover:text-accent"
+          >
+            + {tags.length > 0 ? '标签' : '添加标签'}
+          </button>
+        )}
+      </div>
 
       {/* Tiptap 编辑器 */}
       <div ref={editorContainerRef} className="relative">
@@ -853,13 +841,13 @@ export default function EntryEditor({ entry, chapter }: Props) {
         <div className="space-y-4">
           <div className="flex flex-col items-center gap-3">
             {imgData ? (
-              <img src={imgData} alt="预览" className="max-h-48 rounded border border-margin-line" />
+              <img src={imgData} alt="预览" className="max-h-48 rounded-[10px] border border-margin-line" />
             ) : (
-              <div className="flex h-32 w-48 items-center justify-center rounded border-2 border-dashed border-margin-line text-ink-faded">
-                图像预览
+              <div className="flex h-32 w-full items-center justify-center rounded-[10px] border border-dashed border-margin-line bg-paper/50 text-[13px] text-ink-faded">
+                暂未选择图像
               </div>
             )}
-            <label className="cursor-pointer rounded-book bg-[rgba(138,47,31,0.08)] px-4 py-2 text-sm text-accent hover:bg-[rgba(138,47,31,0.12)]">
+            <label className="btn-ghost cursor-pointer !px-3.5 !py-1.5 text-[13px]">
               选取图像
               <input type="file" accept="image/*" className="hidden" onChange={onImgFile} />
             </label>
@@ -869,21 +857,13 @@ export default function EntryEditor({ entry, chapter }: Props) {
             value={imgCaption}
             onChange={(e) => setImgCaption(e.target.value)}
             placeholder="添加图注（可选）"
-            className="w-full rounded border border-margin-line bg-paper px-3 py-2 text-sm outline-none focus:border-accent"
+            className="modal-input"
           />
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setImgOpen(false)}
-              className="rounded px-4 py-2 text-sm text-ink-faded hover:bg-margin-line"
-            >
+          <div className="flex justify-end gap-2.5 pt-2">
+            <button type="button" onClick={() => setImgOpen(false)} className="btn-ghost">
               取消
             </button>
-            <button
-              type="button"
-              onClick={confirmImg}
-              className="rounded-book bg-accent px-4 py-2 text-sm text-paper hover:opacity-90"
-            >
+            <button type="button" onClick={confirmImg} className="btn-ink">
               嵌入
             </button>
           </div>
@@ -891,15 +871,19 @@ export default function EntryEditor({ entry, chapter }: Props) {
       </Modal>
 
       {/* 代码弹层 */}
-      <Modal open={codeOpen} onClose={() => setCodeOpen(false)} title={codeType === 'inline' ? '行内代码' : '代码块'}>
-        <div className="space-y-4">
+      <Modal
+        open={codeOpen}
+        onClose={() => setCodeOpen(false)}
+        title={codeType === 'inline' ? '行内代码' : '嵌入代码块'}
+      >
+        <div className="space-y-3.5">
           {codeType === 'block' && (
             <input
               type="text"
               value={codeLang}
               onChange={(e) => setCodeLang(e.target.value)}
-              placeholder="语言（可选，如 javascript）"
-              className="w-full rounded border border-margin-line bg-paper px-3 py-2 text-sm outline-none focus:border-accent"
+              placeholder="语言（可选，如 typescript / go / sql）"
+              className="modal-input"
             />
           )}
           <textarea
@@ -907,21 +891,13 @@ export default function EntryEditor({ entry, chapter }: Props) {
             onChange={(e) => setCodeContent(e.target.value)}
             placeholder={codeType === 'inline' ? '输入行内代码…' : '输入代码块内容…'}
             rows={codeType === 'inline' ? 2 : 8}
-            className="w-full rounded border border-margin-line bg-paper px-3 py-2 font-mono text-sm outline-none focus:border-accent"
+            className="modal-input font-mono text-[13px] leading-relaxed"
           />
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setCodeOpen(false)}
-              className="rounded px-4 py-2 text-sm text-ink-faded hover:bg-margin-line"
-            >
+          <div className="flex justify-end gap-2.5 pt-2">
+            <button type="button" onClick={() => setCodeOpen(false)} className="btn-ghost">
               取消
             </button>
-            <button
-              type="button"
-              onClick={confirmCode}
-              className="rounded-book bg-accent px-4 py-2 text-sm text-paper hover:opacity-90"
-            >
+            <button type="button" onClick={confirmCode} className="btn-ink">
               嵌入
             </button>
           </div>
@@ -931,14 +907,14 @@ export default function EntryEditor({ entry, chapter }: Props) {
       {/* 灯箱 */}
       {lightboxSrc && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
           onClick={() => setLightboxSrc(null)}
         >
-          <img src={lightboxSrc} alt="预览" className="max-h-full max-w-full rounded" />
+          <img src={lightboxSrc} alt="预览" className="max-h-full max-w-full rounded-[10px] shadow-2xl" />
           <button
             type="button"
             onClick={() => setLightboxSrc(null)}
-            className="absolute right-4 top-4 rounded-full bg-white/20 p-2 text-white hover:bg-white/30"
+            className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition-colors hover:bg-white/25"
           >
             ✕
           </button>

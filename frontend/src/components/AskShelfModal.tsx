@@ -18,6 +18,38 @@ const EXAMPLES = [
   '初春夜里读的那本书叫什么？',
 ]
 
+/** 用户自带的模型配置：只存在本机浏览器，随提问请求发送一次，不落库 */
+export interface AskModelConfig {
+  baseUrl: string
+  apiKey: string
+  chatModel: string
+  embeddingModel: string
+}
+
+const AI_CONFIG_KEY = 'inkwell_ai_config_v1'
+
+const DEFAULT_AI_CONFIG: AskModelConfig = {
+  baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+  apiKey: '',
+  chatModel: 'qwen-plus',
+  embeddingModel: 'text-embedding-v4',
+}
+
+function loadAiConfig(): AskModelConfig {
+  try {
+    const raw = localStorage.getItem(AI_CONFIG_KEY)
+    if (raw) {
+      return {
+        ...DEFAULT_AI_CONFIG,
+        ...(JSON.parse(raw) as Partial<AskModelConfig>),
+      }
+    }
+  } catch {
+    /* 本地存储不可用或内容损坏时退回默认值 */
+  }
+  return { ...DEFAULT_AI_CONFIG }
+}
+
 /** 行内标注：[1] 排成上标引用，**加粗** 排成强调 */
 function renderInline(text: string) {
   return text.split(/(\[\d+\]|\*\*[^*]+\*\*)/g).map((part, i) => {
@@ -120,7 +152,7 @@ function errorText(e: unknown, fallback = '提问失败，请稍后再试。'): 
   if (Array.isArray(msg)) return msg.join('；')
   if (typeof msg === 'string' && msg.trim()) return msg
   if (status === 401) return '登录状态已失效，请重新登录后再问书架。'
-  if (status === 503) return '问答模型尚未配置，请检查后端 .env 里的模型设置。'
+  if (status === 503) return '问答模型尚未配置，请点击右上角「模型设置」填入你自己的 API Key 与模型。'
   return fallback
 }
 
@@ -172,7 +204,7 @@ function AnswerBlock({
           </span>
         )}
       </div>
-      <div className="whitespace-pre-wrap rounded-book border border-margin-line bg-[rgba(255,251,240,0.7)] px-4 py-3 font-cn text-[14px] leading-[1.9] text-ink">
+      <div className="whitespace-pre-wrap rounded-book border border-margin-line bg-surface/70 px-4 py-3 font-cn text-[14px] leading-[1.9] text-ink">
         {renderAnswer(answer)}
       </div>
 
@@ -187,7 +219,7 @@ function AnswerBlock({
                 key={c.entryId + '-' + c.index}
                 type="button"
                 onClick={() => onCitation(c)}
-                className="group flex w-full gap-3 rounded-book border border-margin-line bg-[rgba(255,251,240,0.55)] px-3 py-2.5 text-left transition-colors hover:border-gold hover:bg-[rgba(154,123,58,0.09)]"
+                className="group flex w-full gap-3 rounded-book border border-margin-line bg-surface/55 px-3 py-2.5 text-left transition-colors hover:border-gold hover:bg-gold/[0.09]"
               >
                 <span className="shrink-0 font-latin text-[13px] font-semibold text-gold">
                   [{c.index}]
@@ -235,12 +267,16 @@ export default function AskShelfModal({ open, onClose }: Props) {
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   // 历史记录
-  const [view, setView] = useState<'ask' | 'history'>('ask')
+  const [view, setView] = useState<'ask' | 'history' | 'settings'>('ask')
   const [history, setHistory] = useState<AskHistoryItem[]>([])
   const [historyLoading, setHistoryLoading] = useState(false)
   const [historyError, setHistoryError] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
   const [confirmClear, setConfirmClear] = useState(false)
+
+  // 模型配置：只存在本机浏览器，提问时随请求带给后端，后端不保存
+  const [aiConfig, setAiConfig] = useState<AskModelConfig>(() => loadAiConfig())
+  const [draftConfig, setDraftConfig] = useState<AskModelConfig>(aiConfig)
 
   const loggedIn = !!token && !isGuest
 
@@ -284,7 +320,18 @@ export default function AskShelfModal({ open, onClose }: Props) {
     setMode(null)
     setView('ask')
     try {
-      const res = await aiApi.ask({ question: q })
+      const key = aiConfig.apiKey.trim()
+      const res = await aiApi.ask({
+        question: q,
+        ...(key
+          ? {
+              baseUrl: aiConfig.baseUrl.trim() || undefined,
+              apiKey: key,
+              chatModel: aiConfig.chatModel.trim() || undefined,
+              embeddingModel: aiConfig.embeddingModel.trim() || undefined,
+            }
+          : {}),
+      })
       setAnswer(res.answer)
       setCitations(res.citations ?? [])
       setMode(res.mode ?? null)
@@ -351,6 +398,28 @@ export default function AskShelfModal({ open, onClose }: Props) {
     navigate('/login', { replace: true })
   }
 
+  const openSettings = () => {
+    setDraftConfig(aiConfig)
+    setView('settings')
+  }
+
+  const saveSettings = () => {
+    const next: AskModelConfig = {
+      baseUrl: draftConfig.baseUrl.trim(),
+      apiKey: draftConfig.apiKey.trim(),
+      chatModel: draftConfig.chatModel.trim(),
+      embeddingModel: draftConfig.embeddingModel.trim(),
+    }
+    setAiConfig(next)
+    try {
+      localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(next))
+    } catch {
+      /* 本地存储不可用时只在本次会话生效 */
+    }
+    setError('')
+    setView('ask')
+  }
+
   return (
     <Modal
       open={open}
@@ -361,7 +430,7 @@ export default function AskShelfModal({ open, onClose }: Props) {
     >
       {!loggedIn ? (
         <div className="pb-1">
-          <div className="rounded-book border border-margin-line bg-[rgba(154,123,58,0.08)] px-4 py-3 font-cn text-[13px] leading-relaxed text-ink-soft">
+          <div className="rounded-book border border-margin-line bg-gold/[0.08] px-4 py-3 font-cn text-[13px] leading-relaxed text-ink-soft">
             {isGuest
               ? '访客模式的日记只保存在本机，问书架需要登录后检索你自己的云端书架。'
               : '登录后即可向书架提问，回答会附上引用到的日记出处。'}
@@ -380,22 +449,128 @@ export default function AskShelfModal({ open, onClose }: Props) {
           <div className="mb-3 flex items-start justify-between gap-3">
             <p className="font-cn text-[13px] leading-relaxed text-ink-soft">
               问一问自己的书架：先检索相关日记片段，再依据片段作答，并标出出处。
+              <span className="mt-1 block font-latin text-[11px] italic text-ink-faded">
+                模型需要用你自己的 API Key，点右侧「模型设置」填写（只保存在本机浏览器）
+              </span>
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                setView(view === 'ask' ? 'history' : 'ask')
-                setConfirmClear(false)
-              }}
-              className="btn-ghost shrink-0 !px-3 !py-1.5 font-cn text-[12px] not-italic"
-            >
-              {view === 'ask'
-                ? '历史记录' + (history.length ? ' · ' + history.length : '')
-                : '← 返回提问'}
-            </button>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={openSettings}
+                className="btn-ghost shrink-0 !px-3 !py-1.5 font-cn text-[12px] not-italic"
+              >
+                模型设置{aiConfig.apiKey ? ' ✓' : ''}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setView(view === 'history' ? 'ask' : 'history')
+                  setConfirmClear(false)
+                }}
+                className="btn-ghost shrink-0 !px-3 !py-1.5 font-cn text-[12px] not-italic"
+              >
+                {view === 'history'
+                  ? '← 返回提问'
+                  : '历史记录' + (history.length ? ' · ' + history.length : '')}
+              </button>
+            </div>
           </div>
 
-          {view === 'history' ? (
+          {view === 'settings' ? (
+            <div>
+              <div className="modal-label mb-2">
+                <span className="mr-1.5 text-gold">§</span> 模型设置 · 自带 API Key
+              </div>
+              <p className="mb-3 font-cn text-[12px] leading-relaxed text-ink-soft">
+                Key 只保存在你本机浏览器，提问时随请求发给本服务器调用一次模型，不写入数据库和日志。默认按阿里云百炼的 OpenAI 兼容接口填写，也可换成任意兼容服务。
+              </p>
+              <div className="flex flex-col gap-3">
+                <label className="block">
+                  <span className="modal-label mb-1 block">接口地址 · Base URL</span>
+                  <input
+                    type="text"
+                    value={draftConfig.baseUrl}
+                    onChange={(e) =>
+                      setDraftConfig((c) => ({ ...c, baseUrl: e.target.value }))
+                    }
+                    placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1"
+                    className="modal-input"
+                    spellCheck={false}
+                  />
+                </label>
+                <label className="block">
+                  <span className="modal-label mb-1 block">API Key</span>
+                  <input
+                    type="password"
+                    value={draftConfig.apiKey}
+                    onChange={(e) =>
+                      setDraftConfig((c) => ({ ...c, apiKey: e.target.value }))
+                    }
+                    placeholder="sk-..."
+                    className="modal-input"
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                </label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="modal-label mb-1 block">对话模型 · CHAT_MODEL</span>
+                    <input
+                      type="text"
+                      value={draftConfig.chatModel}
+                      onChange={(e) =>
+                        setDraftConfig((c) => ({ ...c, chatModel: e.target.value }))
+                      }
+                      placeholder="qwen-plus"
+                      className="modal-input"
+                      spellCheck={false}
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="modal-label mb-1 block">向量模型 · EMBEDDING_MODEL</span>
+                    <input
+                      type="text"
+                      value={draftConfig.embeddingModel}
+                      onChange={(e) =>
+                        setDraftConfig((c) => ({ ...c, embeddingModel: e.target.value }))
+                      }
+                      placeholder="text-embedding-v4"
+                      className="modal-input"
+                      spellCheck={false}
+                    />
+                  </label>
+                </div>
+                <p className="font-latin text-[11px] italic leading-relaxed text-ink-faded">
+                  向量模型留空则只做关键词检索；填了会把你书架里还没有向量的日记片段按需补成向量，做混合检索。
+                </p>
+              </div>
+              <div className="mt-5 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setDraftConfig({ ...DEFAULT_AI_CONFIG })}
+                  className="font-cn text-[12px] text-ink-faded underline-offset-2 transition-colors hover:text-accent hover:underline"
+                >
+                  恢复默认
+                </button>
+                <div className="flex gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setView('ask')}
+                    className="btn-ghost !px-4 !py-1.5 font-cn text-[12px] not-italic"
+                  >
+                    取消
+                  </button>
+                  <button
+                    type="button"
+                    onClick={saveSettings}
+                    className="btn-ink !px-5 !py-1.5 text-[13px]"
+                  >
+                    保存配置
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : view === 'history' ? (
             <div>
               <div className="mb-2 flex items-center justify-between gap-3">
                 <div className="modal-label mb-0">
@@ -432,14 +607,14 @@ export default function AskShelfModal({ open, onClose }: Props) {
               </div>
 
               {historyLoading && (
-                <div className="mt-3 rounded-book border border-margin-line bg-[rgba(255,251,240,0.55)] px-4 py-3 font-cn text-[13px] text-ink-soft">
+                <div className="mt-3 rounded-book border border-margin-line bg-surface/55 px-4 py-3 font-cn text-[13px] text-ink-soft">
                   <span className="mr-2 animate-pulse text-gold">❦</span>
                   正在翻检往日问答……
                 </div>
               )}
 
               {historyError && (
-                <div className="mt-3 border-l-[3px] border-accent bg-[rgba(138,47,31,0.08)] px-3.5 py-2.5 font-cn text-[13px] leading-relaxed text-accent">
+                <div className="mt-3 border-l-[3px] border-accent bg-accent/[0.08] px-3.5 py-2.5 font-cn text-[13px] leading-relaxed text-accent">
                   {historyError}
                 </div>
               )}
@@ -456,7 +631,7 @@ export default function AskShelfModal({ open, onClose }: Props) {
                   return (
                     <div
                       key={item.id}
-                      className="rounded-book border border-margin-line bg-[rgba(255,251,240,0.55)]"
+                      className="rounded-book border border-margin-line bg-surface/55"
                     >
                       <button
                         type="button"
@@ -544,13 +719,13 @@ export default function AskShelfModal({ open, onClose }: Props) {
               </div>
 
               {error && (
-                <div className="mt-4 border-l-[3px] border-accent bg-[rgba(138,47,31,0.08)] px-3.5 py-2.5 font-cn text-[13px] leading-relaxed text-accent">
+                <div className="mt-4 border-l-[3px] border-accent bg-accent/[0.08] px-3.5 py-2.5 font-cn text-[13px] leading-relaxed text-accent">
                   {error}
                 </div>
               )}
 
               {loading && (
-                <div className="mt-5 rounded-book border border-margin-line bg-[rgba(255,251,240,0.55)] px-4 py-3">
+                <div className="mt-5 rounded-book border border-margin-line bg-surface/55 px-4 py-3">
                   <div className="flex items-center gap-2 font-cn text-[13px] text-ink-soft">
                     <span className="animate-pulse text-gold">❦</span>
                     正在翻检书架并组织回答……
@@ -569,7 +744,7 @@ export default function AskShelfModal({ open, onClose }: Props) {
                         key={q}
                         type="button"
                         onClick={() => void ask(q)}
-                        className="rounded-book border border-margin-line bg-[rgba(255,251,240,0.55)] px-3 py-2 text-left font-cn text-[13px] text-ink-soft transition-colors hover:border-gold hover:bg-[rgba(154,123,58,0.1)] hover:text-ink"
+                        className="rounded-book border border-margin-line bg-surface/55 px-3 py-2 text-left font-cn text-[13px] text-ink-soft transition-colors hover:border-gold hover:bg-gold/10 hover:text-ink"
                       >
                         {q}
                       </button>
